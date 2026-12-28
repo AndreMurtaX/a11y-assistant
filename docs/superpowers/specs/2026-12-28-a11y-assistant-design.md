@@ -64,4 +64,4 @@ as such. The base is in English; questions may be in English or Portuguese.
 - Python 3.12 or later; `uv`, `ruff`, `mypy --strict`, `pytest`.
 - Unit tests make no network calls.
 - Code, comments and README in English. Copyright holder: André Murta.
-- André writes the retriever, the judge and the graph.
+- André wrote the retriever filter and the judge rules. The rest was written with Claude Code.

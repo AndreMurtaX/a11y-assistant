@@ -1,7 +1,7 @@
 # a11y-assistant Implementation Plan
 
-> **For agentic workers:** executed inline as pair programming. Tasks 3, 5 and 6
-> are written by André: supply signatures, failing tests and hints, then review.
+> **For agentic workers:** executed inline. André wrote the logic of tasks 3 and 5.
+> From task 6 on, at his request, Claude writes everything.
 
 **Goal:** A tested LangGraph assistant for accessibility questions with
 identity-aware RAG, a judge, human approval, metrics and offline evaluation.
@@ -61,11 +61,11 @@ identity-aware RAG, a judge, human approval, metrics and offline evaluation.
 - [x] Structured output must not force `tool_choice`: current Claude models return 400. Use `method="json_schema"`
 - [x] An unparseable verdict is a rejection
 
-### 6. Graph (André)
+### 6. Graph
 - File: `graph.py`. Produces: `AssistantState(TypedDict)`, `build_graph(deps, checkpointer)`
-- [ ] One test per path in the diagram; at most two generations
-- [ ] Interrupt lives in its own node, because a node reruns from its start on resume
-- [ ] Resume works with a new process and the same SQLite file
+- [x] One test per path in the diagram; at most two generations
+- [x] Interrupt lives in its own node, because a node reruns from its start on resume
+- [x] Resume works with a new process and the same SQLite file
 
 ### 7. Metrics
 - File: `telemetry.py`. Produces: `record(run)`, `report(path) -> Report`
