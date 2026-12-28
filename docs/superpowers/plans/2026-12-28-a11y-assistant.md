@@ -42,8 +42,8 @@ identity-aware RAG, a judge, human approval, metrics and offline evaluation.
 ### 3. Retriever (André)
 - File: `retriever.py`. Consumes: `AccessLevel`, `User`, `Chroma`
 - Produces: `retrieve(store, question, user, k=4) -> list[Document]`
-- [ ] For every level, no chunk above it is returned, even when it is the best match
-- [ ] Restricted matches do not use up the `k` results
+- [x] For every level, no chunk above it is returned, even when it is the best match
+- [x] Restricted matches do not use up the `k` results
 
 ### 4. LLM and prompts
 - Files: `llm.py`, `prompts.py`
