@@ -34,10 +34,10 @@ identity-aware RAG, a judge, human approval, metrics and offline evaluation.
 - [x] Defaults, override by variable, invalid provider rejected, OpenAI without a model rejected
 
 ### 2. Documents and ingestion
-- Files: `access.py`, `corpus.py`, `embeddings.py`, `data/**/*.md`
-- Produces: `AccessLevel(IntEnum)`; `User(id, level, is_reviewer)`; `load_documents(path) -> list[Document]`; `build_index(docs, embeddings, path) -> Chroma`
-- [ ] Front matter: `title`, `source`, `access`, `licence`; missing or unknown `access` raises `CorpusError`
-- [ ] Rebuilding the index does not duplicate chunks
+- Files: `access.py`, `corpus.py`, `embeddings.py`, `index.py`, `data/**/*.md`
+- Produces: `AccessLevel(IntEnum)`; `User(id, level, is_reviewer)`; `load_chunks(root) -> list[Document]`; `build_index(chunks, embeddings, model, path) -> Chroma`; `open_index(embeddings, model, path) -> Chroma`
+- [x] Front matter: `title`, `source`, `access`, `licence`; missing or unknown `access` raises `CorpusError`
+- [x] Rebuilding the index does not duplicate chunks
 
 ### 3. Retriever (André)
 - File: `retriever.py`. Consumes: `AccessLevel`, `User`, `Chroma`

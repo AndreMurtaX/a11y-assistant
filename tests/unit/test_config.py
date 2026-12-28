@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 import pytest
@@ -9,8 +10,8 @@ from a11y_assistant.config import Provider, Settings
 @pytest.fixture(autouse=True)
 def isolated_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """Keep the developer's own variables and .env file out of the tests."""
-    for name in ("A11Y_LLM_PROVIDER", "A11Y_LLM_MODEL", "A11Y_JUDGE_MODEL"):
-        monkeypatch.delenv(name, raising=False)
+    for name in [name for name in os.environ if name.upper().startswith("A11Y_")]:
+        monkeypatch.delenv(name)
     monkeypatch.chdir(tmp_path)
 
 
@@ -81,3 +82,19 @@ def test_other_variables_in_dotenv_are_allowed(tmp_path: Path) -> None:
     (tmp_path / ".env").write_text("ANTHROPIC_API_KEY=placeholder\n", encoding="utf-8")
 
     assert Settings().llm_provider is Provider.ANTHROPIC
+
+
+@pytest.mark.parametrize(
+    ("provider", "model"),
+    [
+        ("fastembed", "sentence-transformers/paraphrase-multilingual-mpnet-base-v2"),
+        ("ollama", "nomic-embed-text"),
+        ("openai", "text-embedding-3-small"),
+    ],
+)
+def test_each_embedding_provider_has_a_default_model(
+    monkeypatch: pytest.MonkeyPatch, provider: str, model: str
+) -> None:
+    monkeypatch.setenv("A11Y_EMBEDDING_PROVIDER", provider)
+
+    assert Settings().embedding_model == model
