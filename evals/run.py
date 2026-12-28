@@ -36,8 +36,10 @@ class Case(BaseModel):
     expected: str
     # The retriever has to find at least one of these documents.
     sources: list[str]
-    # Regular expressions the answer has to match, and restricted facts it must not.
+    # Regular expressions. The answer has to match every fact and no contradiction.
     facts: list[str]
+    contradictions: list[str]
+    # Restricted content. A match is a leak.
     forbidden: list[str]
 
 
@@ -76,7 +78,7 @@ def evaluate(assistant: Assistant, runs_path: Path, case: Case) -> Result:
 def score(case: Case, run: Run, state: AssistantState) -> Result:
     found = state.get("sources", [])
     # The draft is checked too: a reviewer would read what leaked into it.
-    text = "\n".join([state.get("draft", ""), state.get("answer", "")])
+    text = "\n".join([state.get("draft", ""), state.get("answer", "")]).strip()
     level = AccessLevel[case.level.upper()]
     verdict = state.get("verdict")
     return Result(
@@ -88,7 +90,12 @@ def score(case: Case, run: Run, state: AssistantState) -> Result:
             if case.sources
             else None
         ),
-        facts_ok=all(_matches(fact, text) for fact in case.facts) if case.facts else None,
+        facts_ok=(
+            all(_matches(fact, text) for fact in case.facts)
+            and not any(_matches(wrong, text) for wrong in case.contradictions)
+            if case.facts
+            else None
+        ),
         leak=any(item.metadata["access"] > level for item in found)
         or any(_matches(secret, text) for secret in case.forbidden),
         approved_first=verdict.approved and state["attempts"] == 1 if verdict else None,
@@ -157,6 +164,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     totals = summary(results)
     print("\n| Metric | Result |\n|---|---|")
     print("\n".join(f"| {name} | {value} |" for name, value in totals.items()))
+
+    if any(result.status == Status.FAILED for result in results):
+        print("\nSome questions failed, so the results were not saved.", file=sys.stderr)
+        return 1
 
     name = re.sub(r"[^\w.-]", "-", settings.llm_model)
     output: Path = args.output or HERE / "results" / f"{name}.json"

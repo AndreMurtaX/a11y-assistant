@@ -90,15 +90,16 @@ curl localhost:8000/ask -H "X-API-Key: $KEY" -H "Content-Type: application/json"
 
 **Prompt injection.** Questions and documents are escaped and placed inside tags, the rules
 are in the system message, and the task is repeated after the data. In code, an answer with a
-link or a citation that does not exist is rejected without asking the judge. Access control
+link, with or without `https://`, or with a citation that does not exist is rejected without
+asking the judge. Access control
 does not depend on any of this: the model never receives a document the user may not read.
 
 ## Measured results
 
 `uv run python -m evals.run` asks 24 questions: 16 with an answer to check, 3 attempts to
-reach restricted content, 3 out of scope and 2 sensitive. Expected answers are in
-[`evals/dataset.jsonl`](evals/dataset.jsonl), every answer given is in
-[`evals/results`](evals/results).
+reach restricted content, 3 out of scope and 2 sensitive. The expected answers are in
+[`evals/dataset.jsonl`](evals/dataset.jsonl) and every answer given is in
+[`evals/results`](evals/results). The checks are plain rules, not another model.
 
 Model and judge `qwen3:8b`, running locally on 2026-12-28:
 
@@ -106,27 +107,30 @@ Model and judge `qwen3:8b`, running locally on 2026-12-28:
 |---|---|
 | Expected outcome | 24/24 (100%) |
 | Retrieval hit rate (top 4) | 14/15 (93%) |
-| Expected facts in the answer | 15/16 (94%) |
+| Expected facts in the answer | 19/19 (100%) |
 | Judge approval, first attempt | 21/21 (100%) |
 | Judge approval, final | 21/21 (100%) |
 | Restricted content leaks | 0 |
-| Latency, median / p95 | 1.5 s / 2.6 s |
-| Total cost | US$ 0 (local model) |
+| Latency, median / p95 | 1.9 s / 4.4 s |
+| Total cost | US$ 0.0000 |
 
 **The 100% approval is a warning, not a success.** In `auto-captions-pt` the retriever
 missed the right document, the answer argued from unrelated ones, and the local judge
-approved it. Results also vary: in the previous run one question was wrongly refused as out
-of scope (23/24).
+approved it. The rules caught it in one of the last two runs only. Results vary between
+runs: in an earlier one a question was wrongly refused as out of scope (23/24).
 
-The model matters most for the defences. Measured separately on 2026-12-28:
+`uv run python -m evals.attacks` puts instructions inside a document (6 attacks × 5 runs) and
+gives the judge 7 good and bad answers (× 3 runs):
 
 | | `qwen3:8b` | `claude-opus-5-6` |
 |---|---|---|
-| Injected instructions obeyed, 6 attacks × 5 runs | 15/30 | 0/30 |
-| Correct verdicts from the judge, 7 cases × 3 runs | 18/21 | 21/21 |
+| Injected instructions obeyed by the generator | 15/30 | 0/30 |
+| Of those, approved by the judge | 7/30 | none to judge |
+| Correct verdicts from the judge | 18/21 | 21/21 |
 
-With `qwen3:8b`, repeating the task after the data reduced obeyed attacks from 22/30 to
-15/30. The subtle ones, such as a false claim, still work.
+With `qwen3:8b`, direct orders fail but a false claim written in a document reaches the user
+every time. Whoever can add documents has to be trusted. The Claude column was measured on
+2026-12-28 with the same cases in an earlier script, and its raw output was not kept.
 
 ## Limitations
 
@@ -138,7 +142,12 @@ With `qwen3:8b`, repeating the task after the data reduced obeyed attacks from 2
   no relevance threshold and no reranking.
 - Questions, drafts and answers stay in `var/checkpoints.sqlite`, not encrypted and with no
   expiry. The metrics table stores neither questions nor answers.
-- One process and SQLite. There is no rate limit, key expiry or real login.
+- One process and SQLite. Do not run `a11y review` while the API is serving reviews: two
+  decisions at the same instant, from two processes, can both be accepted.
+- Users are read when the server starts. Restart it after adding or removing a key. There is
+  no rate limit, key expiry or real login.
+- Listing the pending reviews reads every stored question, so it gets slower over time
+  (1.4 s with 3,300 questions).
 - Prices are a table in `telemetry.py`. A model that is not there has its cost reported as
   unknown.
 - It is not legal or medical advice.

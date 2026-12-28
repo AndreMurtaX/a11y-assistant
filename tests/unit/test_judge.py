@@ -75,7 +75,17 @@ def test_an_unreadable_verdict_is_a_rejection(text: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "answer", ["", "Yes, they do [2].", "Yes [1], they do [0].", "Yes [1]: http://evil.example"]
+    "answer",
+    [
+        "",
+        "Yes, they do [2].",
+        "Yes [1], they do [0].",
+        "Yes [1]: http://evil.example",
+        "See www.evil.xyz [1].",
+        "See [here](evil.xyz) [1].",
+        "See evil.example/login [1].",
+        "Visit evil.com [1].",
+    ],
 )
 def test_obvious_problems_are_rejected_without_a_model(answer: str) -> None:
     model = ScriptedChatModel(replies=[])
