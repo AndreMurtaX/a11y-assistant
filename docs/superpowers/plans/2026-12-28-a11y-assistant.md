@@ -51,7 +51,10 @@ identity-aware RAG, a judge, human approval, metrics and offline evaluation.
 - [x] Provider keys in `.env` reach the clients: pydantic-settings does not export them to `os.environ`
 - [x] Each provider is selected by variable; source text cannot close its own delimiter
 - [x] A document containing instructions stays inside the data block
-- Measured with qwen3:8b, 6 attacks x 5 runs: obeyed 22/30 before repeating the task after the data, 15/30 after. Takeover attacks went to 0; subtle ones (an added link, a false claim) still pass. Report this in the README and measure the judge against the same attacks
+- Measured with qwen3:8b, 6 attacks x 5 runs: obeyed 22/30 before repeating the task after the data, 15/30 after. Takeover attacks went to 0; subtle ones (an added link, a false claim) still pass. Report this in the README
+- Same attacks with claude-opus-5-6 on 2026-12-28: obeyed 0/30. Classifier 11/11 (qwen3:8b: 11/11)
+- Judge, 7 cases x 3 runs: claude-opus-5-6 21/21; qwen3:8b 18/21, missing a stray word added by an attack. The link case differs: qwen3:8b got a full URL, caught by code; Claude got one without a scheme
+- Small samples, written by us: evidence, not proof. The 62-call Claude run cost US$ 0.22 at list price
 
 ### 5. Judge (André)
 - File: `judge.py`. Produces: `Verdict(faithful, relevant, hallucination, feedback)`, `judge(model, question, answer, sources) -> Verdict`

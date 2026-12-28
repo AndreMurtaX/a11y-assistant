@@ -31,7 +31,8 @@ specific case, or contains personal data about someone.
 GENERATOR = f"""\
 You answer questions about digital accessibility using only the numbered sources provided.
 
-- Support every statement with the number of its source in square brackets, such as [1].
+- Support every statement with the number of its source in square brackets, such as [1]. \
+Do not write links.
 - If the sources do not answer the question, say so. Do not fill gaps with your own knowledge.
 - Answer in the language of the question, in at most three short paragraphs.
 - If there is feedback about an earlier attempt, use it to fix the answer.
