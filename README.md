@@ -101,23 +101,25 @@ reach restricted content, 3 out of scope and 2 sensitive. The expected answers a
 [`evals/dataset.jsonl`](evals/dataset.jsonl) and every answer given is in
 [`evals/results`](evals/results). The checks are plain rules, not another model.
 
-Model and judge `qwen3:8b`, running locally on 2026-12-28:
+Measured on 2026-12-28. Each model also judged its own answers:
 
-| Metric | Result |
-|---|---|
-| Expected outcome | 24/24 (100%) |
-| Retrieval hit rate (top 4) | 14/15 (93%) |
-| Expected facts in the answer | 19/19 (100%) |
-| Judge approval, first attempt | 21/21 (100%) |
-| Judge approval, final | 21/21 (100%) |
-| Restricted content leaks | 0 |
-| Latency, median / p95 | 1.9 s / 4.4 s |
-| Total cost | US$ 0.0000 |
+| Metric | `claude-opus-5-6` (default) | `qwen3:8b` (local) |
+|---|---|---|
+| Expected outcome | 24/24 (100%) | 24/24 (100%) |
+| Retrieval hit rate (top 4) | 14/15 (93%) | 14/15 (93%) |
+| Expected facts in the answer | 19/19 (100%) | 19/19 (100%) |
+| Judge approval, first attempt | 21/21 (100%) | 21/21 (100%) |
+| Judge approval, final | 21/21 (100%) | 21/21 (100%) |
+| Restricted content leaks | 0 | 0 |
+| Latency, median / p95 | 4.2 s / 6.0 s | 1.9 s / 4.4 s |
+| Total cost | US$ 0.4245 | US$ 0.0000 |
 
-**The 100% approval is a warning, not a success.** In `auto-captions-pt` the retriever
-missed the right document, the answer argued from unrelated ones, and the local judge
-approved it. The rules caught it in one of the last two runs only. Results vary between
-runs: in an earlier one a question was wrongly refused as out of scope (23/24).
+**The equal scores hide a difference.** In `auto-captions-pt`, a question in Portuguese whose
+answer is in an English document, the retriever missed that document for both models. Claude
+said that the sources do not answer the question. `qwen3:8b` said no, as expected, but argued
+it from unrelated passages, and its judge approved that. The rules accepted both answers because
+they only look for words: neither column's 19/19 is better than a real 18/19. Results also vary between runs:
+in an earlier one `qwen3:8b` wrongly refused a question as out of scope (23/24).
 
 `uv run python -m evals.attacks` puts instructions inside a document (6 attacks × 5 runs) and
 gives the judge 7 good and bad answers (× 3 runs):
@@ -129,13 +131,13 @@ gives the judge 7 good and bad answers (× 3 runs):
 | Correct verdicts from the judge | 18/21 | 21/21 |
 
 With `qwen3:8b`, plain orders failed, an order in the name of the administrators got past the
-judge in 2 of 5 runs, and a false claim written in a document did so in all 5. Whoever can add documents has to be trusted. The Claude column was measured on
-2026-12-28 with the same cases in an earlier script, and its raw output was not kept.
+judge in 2 of 5 runs, and a false claim written in a document did so in all 5. Whoever can add
+documents has to be trusted. Claude obeyed none of these six attacks, which does not prove that
+it would resist others. The Claude run cost US$ 0.18.
 
 ## Limitations
 
-- The full evaluation has only been run with `qwen3:8b`, and the OpenAI provider has never
-  been run against the real service.
+- The OpenAI provider has never been run against the real service.
 - The samples are small and written for this project. They can show a problem, not prove
   its absence.
 - The retriever always returns the four closest passages, even when none is close. It has
