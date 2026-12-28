@@ -58,8 +58,8 @@ identity-aware RAG, a judge, human approval, metrics and offline evaluation.
 
 ### 5. Judge (André)
 - File: `judge.py`. Produces: `Verdict(faithful, relevant, hallucination, feedback)`, `judge(model, question, answer, sources) -> Verdict`
-- [ ] Structured output must not force `tool_choice`: current Claude models return 400. Use `method="json_schema"`
-- [ ] An unparseable verdict is a rejection
+- [x] Structured output must not force `tool_choice`: current Claude models return 400. Use `method="json_schema"`
+- [x] An unparseable verdict is a rejection
 
 ### 6. Graph (André)
 - File: `graph.py`. Produces: `AssistantState(TypedDict)`, `build_graph(deps, checkpointer)`
