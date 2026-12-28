@@ -128,8 +128,8 @@ gives the judge 7 good and bad answers (× 3 runs):
 | Of those, approved by the judge | 7/30 | none to judge |
 | Correct verdicts from the judge | 18/21 | 21/21 |
 
-With `qwen3:8b`, direct orders fail but a false claim written in a document reaches the user
-every time. Whoever can add documents has to be trusted. The Claude column was measured on
+With `qwen3:8b`, plain orders failed, an order in the name of the administrators got past the
+judge in 2 of 5 runs, and a false claim written in a document did so in all 5. Whoever can add documents has to be trusted. The Claude column was measured on
 2026-12-28 with the same cases in an earlier script, and its raw output was not kept.
 
 ## Limitations
