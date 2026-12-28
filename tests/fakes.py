@@ -1,9 +1,17 @@
 """Deterministic stand-ins for the services that need a model."""
 
 import re
+from typing import Any
 from zlib import crc32
 
+from langchain_core.callbacks import CallbackManagerForLLMRun
 from langchain_core.embeddings import Embeddings
+from langchain_core.language_models import BaseChatModel, LanguageModelInput
+from langchain_core.messages import AIMessage, BaseMessage
+from langchain_core.output_parsers import PydanticOutputParser
+from langchain_core.outputs import ChatGeneration, ChatResult
+from langchain_core.runnables import Runnable
+from pydantic import BaseModel, Field
 
 
 class WordEmbeddings(Embeddings):
@@ -20,3 +28,34 @@ class WordEmbeddings(Embeddings):
             # crc32 instead of hash(): Python randomises hash() of strings on every run.
             vector[crc32(word.encode()) % self.SIZE] += 1.0
         return vector
+
+
+class ScriptedChatModel(BaseChatModel):
+    """Answers with prepared replies, in order, and remembers what it was asked."""
+
+    replies: list[str]
+    prompts: list[list[BaseMessage]] = Field(default_factory=list)
+
+    @property
+    def _llm_type(self) -> str:
+        return "scripted"
+
+    def _generate(
+        self,
+        messages: list[BaseMessage],
+        stop: list[str] | None = None,
+        run_manager: CallbackManagerForLLMRun | None = None,
+        **kwargs: Any,
+    ) -> ChatResult:
+        self.prompts.append(messages)
+        reply = AIMessage(content=self.replies.pop(0))
+        return ChatResult(generations=[ChatGeneration(message=reply)])
+
+    def with_structured_output(
+        self, schema: dict[str, Any] | type, *, include_raw: bool = False, **kwargs: Any
+    ) -> Runnable[LanguageModelInput, Any]:
+        # The other method forces a tool call, which current Claude models reject.
+        assert kwargs.get("method") == "json_schema"
+        assert isinstance(schema, type)
+        assert issubclass(schema, BaseModel)
+        return self | PydanticOutputParser(pydantic_object=schema)

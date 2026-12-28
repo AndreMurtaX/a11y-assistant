@@ -4,7 +4,7 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any, Self
 
-from pydantic import Field, model_validator
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -59,6 +59,10 @@ class Settings(BaseSettings):
 
     embedding_provider: EmbeddingProvider = EmbeddingProvider.FASTEMBED
     embedding_model: str = Field(default_factory=_default_embedding_model)
+
+    # The usual variable names, without our prefix. SecretStr hides the value in logs.
+    anthropic_api_key: SecretStr | None = Field(None, validation_alias="ANTHROPIC_API_KEY")
+    openai_api_key: SecretStr | None = Field(None, validation_alias="OPENAI_API_KEY")
 
     documents_path: Path = Path("data")
     index_path: Path = Path("var/index")

@@ -46,11 +46,12 @@ identity-aware RAG, a judge, human approval, metrics and offline evaluation.
 - [x] Restricted matches do not use up the `k` results
 
 ### 4. LLM and prompts
-- Files: `llm.py`, `prompts.py`
-- Produces: `make_chat_model(settings, role) -> BaseChatModel`; `generation_messages(...)`, `judge_messages(...)`, `classifier_messages(...)`
-- [ ] Provider keys in `.env` reach the clients: pydantic-settings does not export them to `os.environ`
-- [ ] Each provider is selected by variable; source text cannot close its own delimiter
-- [ ] A document containing instructions stays inside the data block
+- Files: `llm.py`, `prompts.py`, `steps.py`
+- Produces: `make_chat_model(settings, model) -> BaseChatModel`; `classify(model, question) -> Category`; `generate(model, question, sources, feedback) -> str`; `cited_numbers(answer) -> set[int]`; `generation_messages(...)`, `judge_messages(...)`, `classifier_messages(...)`
+- [x] Provider keys in `.env` reach the clients: pydantic-settings does not export them to `os.environ`
+- [x] Each provider is selected by variable; source text cannot close its own delimiter
+- [x] A document containing instructions stays inside the data block
+- Measured with qwen3:8b, 6 attacks x 5 runs: obeyed 22/30 before repeating the task after the data, 15/30 after. Takeover attacks went to 0; subtle ones (an added link, a false claim) still pass. Report this in the README and measure the judge against the same attacks
 
 ### 5. Judge (André)
 - File: `judge.py`. Produces: `Verdict(faithful, relevant, hallucination, feedback)`, `judge(model, question, answer, sources) -> Verdict`

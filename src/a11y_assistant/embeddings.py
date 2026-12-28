@@ -31,4 +31,6 @@ def make_embeddings(settings: Settings) -> Embeddings:
         case EmbeddingProvider.OLLAMA:
             return OllamaEmbeddings(model=settings.embedding_model)
         case EmbeddingProvider.OPENAI:
-            return OpenAIEmbeddings(model=settings.embedding_model)
+            return OpenAIEmbeddings(
+                model=settings.embedding_model, openai_api_key=settings.openai_api_key
+            )

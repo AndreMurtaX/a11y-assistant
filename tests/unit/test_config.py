@@ -1,18 +1,9 @@
-import os
 from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
 
 from a11y_assistant.config import Provider, Settings
-
-
-@pytest.fixture(autouse=True)
-def isolated_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """Keep the developer's own variables and .env file out of the tests."""
-    for name in [name for name in os.environ if name.upper().startswith("A11Y_")]:
-        monkeypatch.delenv(name)
-    monkeypatch.chdir(tmp_path)
 
 
 def test_defaults_to_anthropic() -> None:

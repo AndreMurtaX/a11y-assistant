@@ -9,7 +9,8 @@ Requires [uv](https://docs.astral.sh/uv/).
 
 ```sh
 uv sync
-uv run pytest
+uv run pytest                  # unit tests, no network
+uv run pytest -m integration   # downloads a 1 GB embedding model on first use
 uv run ruff check
 uv run ruff format --check
 uv run mypy
