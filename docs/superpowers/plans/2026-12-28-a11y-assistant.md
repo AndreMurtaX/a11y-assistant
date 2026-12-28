@@ -69,16 +69,16 @@ identity-aware RAG, a judge, human approval, metrics and offline evaluation.
 
 ### 7. Metrics
 - File: `telemetry.py`. Produces: `record(run)`, `report(path) -> Report`
-- [ ] Failed runs are recorded; unknown model price is shown as unknown, not zero
+- [x] Failed runs are recorded; unknown model price is shown as unknown, not zero
 
 ### 8. CLI and API
 - Files: `cli.py`, `api.py`. Commands: `ingest`, `ask`, `review`, `report`
-- [ ] `/ask` returns 200, or 202 with `thread_id` when a review is pending
-- [ ] A non-reviewer gets 403 on `/reviews/{thread_id}`
+- [x] `/ask` returns 200, or 202 with `thread_id` when a review is pending
+- [x] A non-reviewer gets 403 on `/reviews/{thread_id}`
 
 ### 9. Offline evaluation
 - Files: `evals/dataset.jsonl` (~20 cases), `evals/run.py`
-- [ ] Reports hit rate, judge approval rate and total cost; includes out-of-scope and improper-access cases
+- [x] Reports hit rate, judge approval rate and total cost; includes out-of-scope and improper-access cases
 
 ### 10. README
-- [ ] Problem, Mermaid graph, decisions, how to run, measured results, limitations
+- [x] Problem, Mermaid graph, decisions, how to run, measured results, limitations

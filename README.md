@@ -1,17 +1,172 @@
 # a11y-assistant
 
-A LangGraph assistant that answers digital accessibility questions from a small
-document base. Work in progress.
+An assistant that answers questions about digital accessibility (WCAG 2.2, captions,
+sign languages, practices for deaf and hard-of-hearing people) from a small document base.
+It is built with [LangGraph](https://langchain-ai.github.io/langgraph/).
 
-## Development
+```text
+$ a11y ask "Qual o contraste mínimo do texto?"
+O contraste mínimo do texto é de 4.5:1 [1]. [...]
+  [1] WCAG 2.2: text alternatives, audio, contrast, [...], Success Criterion 1.4.3 Contrast (Minimum)
+      https://www.w3.org/TR/WCAG22/
+```
 
-Requires [uv](https://docs.astral.sh/uv/).
+## The problem
+
+A chatbot over documents is easy to demonstrate and hard to trust. This project works on
+the part between the two:
+
+- **Who may read what.** A visitor, a customer and an employee ask the same question and
+  must get answers from different documents.
+- **Whether the answer is right.** Every answer is checked against its sources before
+  anyone sees it.
+- **When a person has to decide.** Legal and medical questions wait for a reviewer.
+- **What happened, and what it cost.** Every run leaves a record.
+
+## How a question is answered
+
+```mermaid
+flowchart TD
+    question([question]) --> classify
+    classify -- out of scope --> refuse
+    classify -- in scope or sensitive --> retrieve
+    retrieve -- nothing this user may read --> no_source
+    retrieve -- sources --> generate
+    generate --> judge
+    judge -- 1st rejection, with feedback --> generate
+    judge -- approved --> respond
+    judge -- sensitive, or 2nd rejection --> human_review[human_review: waits for a person]
+```
+
+A paused question is stored in SQLite, so it survives a restart. The person who asked sees
+only that it is waiting. The draft is visible only to reviewers.
+
+## Run it
+
+Requires [uv](https://docs.astral.sh/uv/). The first `ingest` downloads a 1 GB embedding
+model that runs locally.
 
 ```sh
 uv sync
-uv run pytest                  # unit tests, no network
-uv run pytest -m integration   # downloads a 1 GB embedding model on first use
-uv run ruff check
-uv run ruff format --check
-uv run mypy
+cp .env.example .env      # choose the provider: anthropic, openai or ollama
+uv run a11y ingest
+uv run a11y ask "Are automatic captions enough?"
+uv run a11y ask "How long does caption delivery take?" --level customer
 ```
+
+Anthropic and OpenAI read `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`. Ollama needs no key
+(`ollama pull qwen3:8b`).
+
+| Command | What it does |
+|---|---|
+| `a11y review` | Lists the questions waiting for a person |
+| `a11y review ID --approve [--answer TEXT]` or `--reject` | Decides one |
+| `a11y report` | Latency, tokens, estimated cost, outcomes and graph paths |
+| `a11y add-user ana --level customer` | Creates an API key. Add `--level internal --reviewer` for a reviewer |
+| `a11y serve` | Starts the HTTP API, with documentation at `/docs` |
+
+```sh
+curl localhost:8000/ask -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
+     -d '{"question": "Which WCAG level asks for live captions?"}'
+```
+
+| Endpoint | Result |
+|---|---|
+| `POST /ask` | 200 with the answer, or 202 when a person has to review it |
+| `GET /ask/{thread_id}` | The current result, only for the user who asked |
+| `GET /reviews`, `POST /reviews/{thread_id}` | Reviewers only |
+
+## Decisions and trade-offs
+
+| Decision | Why | What it costs |
+|---|---|---|
+| The access filter runs inside the vector query | Filtering afterwards would let restricted documents use up the results, or slip through a bug | The vector store needs metadata filters, so Chroma instead of FAISS |
+| Identity comes from an API key looked up on the server | A request that sends its own level is refused with 422 | Keys are managed by hand |
+| "Not in the sources" is the same whether a restricted document exists or not | A refusal would reveal the document | A customer is not told to ask for access |
+| Failures close, never open | An unreadable verdict is a rejection, an unreadable classification goes to a person, and a document without an access level stops the ingestion | More work for reviewers |
+| Drafts and answers are different fields in the state | Unchecked text cannot be returned by accident | None worth noting |
+| The judge can use another model (`A11Y_JUDGE_MODEL`) | A model tends to accept its own mistakes | The default is still the same model |
+| Local embeddings, own metrics table | Tests and demo need no account | No tracing interface |
+
+**Prompt injection.** Questions and documents are escaped and placed inside tags, the rules
+are in the system message, and the task is repeated after the data. In code, an answer with a
+link or a citation that does not exist is rejected without asking the judge. Access control
+does not depend on any of this: the model never receives a document the user may not read.
+
+## Measured results
+
+`uv run python -m evals.run` asks 24 questions: 16 with an answer to check, 3 attempts to
+reach restricted content, 3 out of scope and 2 sensitive. Expected answers are in
+[`evals/dataset.jsonl`](evals/dataset.jsonl), every answer given is in
+[`evals/results`](evals/results).
+
+Model and judge `qwen3:8b`, running locally on 2026-12-28:
+
+| Metric | Result |
+|---|---|
+| Expected outcome | 24/24 (100%) |
+| Retrieval hit rate (top 4) | 14/15 (93%) |
+| Expected facts in the answer | 15/16 (94%) |
+| Judge approval, first attempt | 21/21 (100%) |
+| Judge approval, final | 21/21 (100%) |
+| Restricted content leaks | 0 |
+| Latency, median / p95 | 1.5 s / 2.6 s |
+| Total cost | US$ 0 (local model) |
+
+**The 100% approval is a warning, not a success.** In `auto-captions-pt` the retriever
+missed the right document, the answer argued from unrelated ones, and the local judge
+approved it. Results also vary: in the previous run one question was wrongly refused as out
+of scope (23/24).
+
+The model matters most for the defences. Measured separately on 2026-12-28:
+
+| | `qwen3:8b` | `claude-opus-5-6` |
+|---|---|---|
+| Injected instructions obeyed, 6 attacks × 5 runs | 15/30 | 0/30 |
+| Correct verdicts from the judge, 7 cases × 3 runs | 18/21 | 21/21 |
+
+With `qwen3:8b`, repeating the task after the data reduced obeyed attacks from 22/30 to
+15/30. The subtle ones, such as a false claim, still work.
+
+## Limitations
+
+- The full evaluation has only been run with `qwen3:8b`, and the OpenAI provider has never
+  been run against the real service.
+- The samples are small and written for this project. They can show a problem, not prove
+  its absence.
+- The retriever always returns the four closest passages, even when none is close. It has
+  no relevance threshold and no reranking.
+- Questions, drafts and answers stay in `var/checkpoints.sqlite`, not encrypted and with no
+  expiry. The metrics table stores neither questions nor answers.
+- One process and SQLite. There is no rate limit, key expiry or real login.
+- Prices are a table in `telemetry.py`. A model that is not there has its cost reported as
+  unknown.
+- It is not legal or medical advice.
+
+## Development
+
+```sh
+uv run pytest                  # unit tests: no network, no model
+uv run pytest -m integration   # real embedding model
+uv run ruff check && uv run ruff format --check && uv run mypy
+```
+
+CI runs the unit tests and the checks on Python 3.12 and 3.13, and the integration tests once.
+
+```text
+src/a11y_assistant/
+  graph.py, nodes.py           the path of a question and its steps
+  retriever.py, judge.py       access-aware search, answer checks
+  prompts.py, steps.py         prompts and model calls
+  assistant.py                 the application, used by cli.py, api.py and evals/
+  telemetry.py                 metrics and report
+  corpus.py, index.py          documents to vector index
+```
+
+## Documents and licence
+
+The code is under the [MIT licence](LICENSE). The documents in `data/` keep their own terms,
+stated at the top of each file: excerpts from W3C documents, Brazilian laws, and fictional
+documents of an invented company, "ExampleCo", for the customer and internal levels.
+
+Built with Claude Code.
