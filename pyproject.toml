@@ -9,6 +9,7 @@ license-files = ["LICENSE"]
 authors = [{ name = "André Murta" }]
 dependencies = [
     "chromadb>=1.5",
+    "fastapi>=0.170.1",
     "fastembed>=0.10",
     "langchain-anthropic>=1.9",
     "langchain-chroma>=1.2",
@@ -21,7 +22,11 @@ dependencies = [
     "pydantic>=2.10",
     "pydantic-settings>=2.7",
     "pyyaml>=6",
+    "uvicorn>=0.58.0",
 ]
+
+[project.scripts]
+a11y = "a11y_assistant.cli:main"
 
 [dependency-groups]
 dev = [
@@ -52,7 +57,7 @@ allow-star-arg-any = true # for overriding library methods that take **kwargs
 
 [tool.mypy]
 strict = true
-files = ["src", "tests"]
+files = ["src", "tests", "evals"]
 plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]

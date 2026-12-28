@@ -1,10 +1,12 @@
 """Deterministic stand-ins for the services that need a model."""
 
+import json
 import re
 from typing import Any
 from zlib import crc32
 
 from langchain_core.callbacks import CallbackManagerForLLMRun
+from langchain_core.documents import Document
 from langchain_core.embeddings import Embeddings
 from langchain_core.language_models import BaseChatModel, LanguageModelInput
 from langchain_core.messages import AIMessage, BaseMessage
@@ -12,6 +14,26 @@ from langchain_core.output_parsers import PydanticOutputParser
 from langchain_core.outputs import ChatGeneration, ChatResult
 from langchain_core.runnables import Runnable
 from pydantic import BaseModel, Field
+
+from a11y_assistant.access import AccessLevel
+
+IN_SCOPE = '{"category": "in_scope"}'
+SENSITIVE = '{"category": "sensitive"}'
+OUT_OF_SCOPE = '{"category": "out_of_scope"}'
+
+
+def verdict(*, good: bool) -> str:
+    return json.dumps(
+        {"faithful": good, "relevant": True, "hallucination": False, "feedback": "Cite it."}
+    )
+
+
+GOOD, BAD = verdict(good=True), verdict(good=False)
+
+
+def source(level: AccessLevel) -> Document:
+    metadata = {"title": "Guide", "section": "Intro", "source": "url", "access": level.value}
+    return Document(id=level.name, page_content="captions are required", metadata=metadata)
 
 
 class WordEmbeddings(Embeddings):
@@ -35,6 +57,7 @@ class ScriptedChatModel(BaseChatModel):
 
     replies: list[str]
     prompts: list[list[BaseMessage]] = Field(default_factory=list)
+    model_name: str = "claude-opus-5-6"
 
     @property
     def _llm_type(self) -> str:
@@ -48,7 +71,11 @@ class ScriptedChatModel(BaseChatModel):
         **kwargs: Any,
     ) -> ChatResult:
         self.prompts.append(messages)
-        reply = AIMessage(content=self.replies.pop(0))
+        reply = AIMessage(
+            content=self.replies.pop(0),
+            response_metadata={"model_name": self.model_name},
+            usage_metadata={"input_tokens": 1000, "output_tokens": 100, "total_tokens": 1100},
+        )
         return ChatResult(generations=[ChatGeneration(message=reply)])
 
     def with_structured_output(

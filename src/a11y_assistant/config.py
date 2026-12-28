@@ -67,6 +67,9 @@ class Settings(BaseSettings):
     documents_path: Path = Path("data")
     index_path: Path = Path("var/index")
     models_path: Path = Path("var/models")
+    checkpoints_path: Path = Path("var/checkpoints.sqlite")
+    runs_path: Path = Path("var/runs.sqlite")
+    users_path: Path = Path("var/users.json")
 
     @model_validator(mode="after")
     def _require_model(self) -> Self:

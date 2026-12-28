@@ -1,13 +1,10 @@
 """One test for each path through the graph."""
 
-import json
-from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
 import pytest
 from langchain_chroma import Chroma
-from langchain_core.documents import Document
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.types import Command
 
@@ -15,39 +12,19 @@ from a11y_assistant.access import AccessLevel, User
 from a11y_assistant.graph import build_graph
 from a11y_assistant.index import build_index
 from a11y_assistant.nodes import Nodes, Status, open_checkpoints
-from tests.fakes import ScriptedChatModel, WordEmbeddings
+from tests.fakes import (
+    BAD,
+    GOOD,
+    IN_SCOPE,
+    OUT_OF_SCOPE,
+    SENSITIVE,
+    ScriptedChatModel,
+    WordEmbeddings,
+    source,
+)
 
 THREAD: Any = {"configurable": {"thread_id": "t1"}}
 VISITOR = User("visitor", AccessLevel.PUBLIC)
-
-IN_SCOPE = '{"category": "in_scope"}'
-SENSITIVE = '{"category": "sensitive"}'
-OUT_OF_SCOPE = '{"category": "out_of_scope"}'
-
-
-def verdict(*, good: bool) -> str:
-    return json.dumps(
-        {"faithful": good, "relevant": True, "hallucination": False, "feedback": "Cite it."}
-    )
-
-
-GOOD, BAD = verdict(good=True), verdict(good=False)
-
-
-def source(level: AccessLevel) -> Document:
-    metadata = {"title": "Guide", "section": "Intro", "source": "url", "access": level.value}
-    return Document(id=level.name, page_content="captions are required", metadata=metadata)
-
-
-@pytest.fixture
-def store(tmp_path: Path) -> Chroma:
-    return build_index([source(AccessLevel.PUBLIC)], WordEmbeddings(), "words", tmp_path / "index")
-
-
-@pytest.fixture
-def checkpoints(tmp_path: Path) -> Iterator[BaseCheckpointSaver[str]]:
-    with open_checkpoints(tmp_path / "checkpoints.sqlite") as saver:
-        yield saver
 
 
 class Run:
