@@ -18,14 +18,30 @@ class Category(StrEnum):
     SENSITIVE = "sensitive"
 
 
+class WhoseCase(StrEnum):
+    ASKER = "asker"
+    SOMEONE_IN_PARTICULAR = "someone_in_particular"
+    GENERAL = "general"
+
+
 class Classification(BaseModel):
+    # The order matters: the model answers the simple questions before it picks a category.
+    subject: str
+    legal_or_medical: bool
+    whose_case: WhoseCase
     category: Category
     # The question in English, or empty if it already is. Used only to search.
     translation: str
 
 
 # When in doubt, a person decides.
-UNREADABLE = Classification(category=Category.SENSITIVE, translation="")
+UNREADABLE = Classification(
+    subject="",
+    legal_or_medical=True,
+    whose_case=WhoseCase.ASKER,
+    category=Category.SENSITIVE,
+    translation="",
+)
 
 
 def classify(model: BaseChatModel, question: str) -> Classification:
@@ -38,7 +54,15 @@ def classify(model: BaseChatModel, question: str) -> Classification:
         return UNREADABLE
     if not isinstance(result, Classification):
         return UNREADABLE
-    return result.model_copy(update={"translation": result.translation.strip()})
+    category = result.category
+    # Small models see that a question is legal and that it is about the asker, but do not put
+    # the two together: "must my site be accessible by law?" came back as in scope.
+    specific = result.whose_case is not WhoseCase.GENERAL
+    if category is Category.IN_SCOPE and result.legal_or_medical and specific:
+        category = Category.SENSITIVE
+    return result.model_copy(
+        update={"category": category, "translation": result.translation.strip()}
+    )
 
 
 def generate(

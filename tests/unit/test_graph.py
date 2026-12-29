@@ -21,6 +21,7 @@ from tests.fakes import (
     SENSITIVE,
     ScriptedChatModel,
     WordEmbeddings,
+    classification,
     source,
 )
 
@@ -181,7 +182,7 @@ def test_the_translation_is_used_in_the_search(
         ),
     ]
     store = build_index(chunks, WordEmbeddings(), "words", tmp_path / "bilingual")
-    classified = '{"category": "in_scope", "translation": "legendas obrigatórias"}'
+    classified = classification("in_scope", "legendas obrigatórias")
 
     run = Run(store, checkpoints, [classified, "Yes [1]."], [GOOD])
 

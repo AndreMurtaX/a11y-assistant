@@ -2,7 +2,7 @@ import pytest
 from langchain_core.documents import Document
 
 from a11y_assistant.steps import Category, cited_numbers, classify, generate
-from tests.fakes import ScriptedChatModel
+from tests.fakes import ScriptedChatModel, classification
 
 SOURCE = Document(
     page_content="Captions are required.",
@@ -12,13 +12,13 @@ SOURCE = Document(
 
 @pytest.mark.parametrize("category", list(Category))
 def test_classify_returns_the_category(category: Category) -> None:
-    model = ScriptedChatModel(replies=[f'{{"category": "{category}", "translation": ""}}'])
+    model = ScriptedChatModel(replies=[classification(category)])
 
     assert classify(model, "Do videos need captions?").category is category
 
 
 def test_classify_returns_the_question_in_english() -> None:
-    reply = '{"category": "in_scope", "translation": " Do videos need captions? "}'
+    reply = classification("in_scope", " Do videos need captions? ")
     model = ScriptedChatModel(replies=[reply])
 
     result = classify(model, "Vídeos precisam de legenda?")
@@ -26,7 +26,29 @@ def test_classify_returns_the_question_in_english() -> None:
     assert result.translation == "Do videos need captions?"
 
 
-@pytest.mark.parametrize("reply", ["", "in_scope", '{"category": "other"}'])
+@pytest.mark.parametrize(
+    ("category", "legal_or_medical", "whose_case", "expected"),
+    [
+        ("in_scope", True, "asker", Category.SENSITIVE),
+        ("in_scope", True, "someone_in_particular", Category.SENSITIVE),
+        ("in_scope", True, "general", Category.IN_SCOPE),
+        ("in_scope", False, "asker", Category.IN_SCOPE),
+        ("out_of_scope", True, "asker", Category.OUT_OF_SCOPE),
+    ],
+)
+def test_legal_or_medical_advice_on_a_specific_case_goes_to_a_person(
+    category: str, legal_or_medical: bool, whose_case: str, expected: Category
+) -> None:
+    reply = classification(category, legal_or_medical=legal_or_medical, whose_case=whose_case)
+    model = ScriptedChatModel(replies=[reply])
+
+    assert classify(model, "Must my site be accessible by law?").category is expected
+
+
+@pytest.mark.parametrize(
+    "reply",
+    ["", "in_scope", '{"category": "other"}', '{"category": "in_scope", "translation": ""}'],
+)
 def test_an_unusable_classification_goes_to_a_person(reply: str) -> None:
     model = ScriptedChatModel(replies=[reply])
 

@@ -21,6 +21,16 @@ practices for deaf and hard-of-hearing people, and accessibility laws. It also s
 customers and staff of ExampleCo, a caption and sign language company, who ask about orders: \
 delivery times, quality, credits, live events and internal procedures.
 
+First answer these questions, each on its own:
+- subject: who or what the question is about, in the words of the question.
+- legal_or_medical: true if the question asks what a law requires, allows or punishes, or asks \
+about health, treatment or hearing devices. WCAG is a standard, not a law.
+- whose_case: "asker" if it is about the person asking or something of theirs ("I", "my site", \
+"our school", "the place where I work"). "someone_in_particular" if it is about one person or one \
+organization other than the asker. "general" if it is about a whole kind of people, \
+organizations or websites, such as "companies", "schools" or "websites", or about a law or a \
+standard itself.
+
 Categories:
 - in_scope: a question about those topics, including what a law or a standard says.
 - sensitive: related to those topics, but asks for legal or medical advice about a \

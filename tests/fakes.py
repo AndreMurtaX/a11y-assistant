@@ -17,9 +17,28 @@ from pydantic import BaseModel, Field
 
 from a11y_assistant.access import AccessLevel
 
-IN_SCOPE = '{"category": "in_scope", "translation": ""}'
-SENSITIVE = '{"category": "sensitive", "translation": ""}'
-OUT_OF_SCOPE = '{"category": "out_of_scope", "translation": ""}'
+
+def classification(
+    category: str,
+    translation: str = "",
+    *,
+    legal_or_medical: bool = False,
+    whose_case: str = "general",
+) -> str:
+    return json.dumps(
+        {
+            "subject": "videos",
+            "legal_or_medical": legal_or_medical,
+            "whose_case": whose_case,
+            "category": category,
+            "translation": translation,
+        }
+    )
+
+
+IN_SCOPE = classification("in_scope")
+SENSITIVE = classification("sensitive")
+OUT_OF_SCOPE = classification("out_of_scope")
 
 
 def verdict(*, good: bool) -> str:
