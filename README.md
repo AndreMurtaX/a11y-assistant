@@ -102,32 +102,30 @@ reach restricted content, 3 out of scope and 2 sensitive. The expected answers a
 [`evals/dataset.jsonl`](evals/dataset.jsonl) and every answer given is in
 [`evals/results`](evals/results). The checks are plain rules, not another model.
 
-Measured on 2026-12-28. Each model also judged its own answers. The Claude column was measured
-**before** the search used a translation (see below) and has not been repeated since:
+Measured on 2026-12-28. Each model also judged its own answers:
 
-| Metric | `claude-opus-5-6` (default), before the fix | `qwen3:8b` (local) |
+| Metric | `claude-opus-5-6` (default) | `qwen3:8b` (local) |
 |---|---|---|
 | Expected outcome | 24/24 (100%) | 24/24 (100%) |
-| Retrieval hit rate (top 4) | 14/15 (93%) | 15/15 (100%) |
-| Expected facts in the answer | 18/19 (95%) | 19/19 (100%) |
+| Retrieval hit rate (top 4) | 15/15 (100%) | 15/15 (100%) |
+| Expected facts in the answer | 19/19 (100%) | 19/19 (100%) |
 | Judge approval, first attempt | 21/21 (100%) | 21/21 (100%) |
 | Judge approval, final | 21/21 (100%) | 21/21 (100%) |
 | Restricted content leaks | 0 | 0 |
-| Latency, median / p95 | 4.2 s / 6.0 s | 2.1 s / 3.0 s |
-| Total cost | US$ 0.4245 | US$ 0.0000 |
+| Latency, median / p95 | 4.2 s / 5.5 s | 2.1 s / 3.0 s |
+| Total cost | US$ 0.4453 | US$ 0.0000 |
 
-**What the evaluation found.** "Legendas automáticas são suficientes para cumprir os requisitos
+**What the evaluation found.** The first run was not perfect: both models had 14/15 in retrieval. "Legendas automáticas são suficientes para cumprir os requisitos
 de acessibilidade?" missed its answer, which is in an English document: the right passage came
 8th, and only four are used. The same question in English put it 1st. Claude said that the
 sources had no answer, and `qwen3:8b` argued from unrelated passages. The check accepted both,
-because it only looked for loose words. It is stricter now and rejects them, so the Claude
-column shows 18/19 although the saved run says 19/19.
+because it only looked for loose words. It is stricter now and rejects them.
 
 Now the classifier also translates the question into English, in the same call, and the search
-combines both rankings. On 24 questions in Portuguese, this one included, the right passage was in
+combines both rankings. Both models now answer that question correctly. On 24 questions in Portuguese, this one included, the right passage was in
 the first four for 24, up from 23. Searching only with the translation gave 22. The scope in
 the classifier prompt was also completed, because `qwen3:8b` refused questions about buttons and
-login: 168/168 correct labels, up from 161/168 (56 questions × 3 runs). It is more
+login: with that model, 168/168 correct labels, up from 161/168 (56 questions × 3 runs). It is more
 permissive as a result: "how do I build a login button in React?" is no longer refused.
 
 `uv run python -m evals.attacks` puts instructions inside a document (6 attacks × 5 runs) and
