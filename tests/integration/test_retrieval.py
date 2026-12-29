@@ -44,6 +44,16 @@ def test_question_and_source_can_be_in_different_languages(
     assert document in {str(chunk.id).split("#")[0] for chunk in found}
 
 
+def test_the_translation_finds_a_source_the_question_misses(store: Chroma) -> None:
+    question = "Legendas automáticas são suficientes para cumprir os requisitos de acessibilidade?"
+    translation = "Are automatic captions sufficient to meet accessibility requirements?"
+    chunk = "public/wai-captions.md#3"
+    visitor = User("visitor", AccessLevel.PUBLIC)
+
+    assert chunk not in {found.id for found in retrieve(store, question, visitor)}
+    assert chunk in {found.id for found in retrieve(store, question, visitor, translation)}
+
+
 def test_internal_audit_is_found_only_by_internal_users(store: Chroma) -> None:
     question = "What caption error rate did the audit find?"
     audit = "internal/caption-quality-audit.md#0"

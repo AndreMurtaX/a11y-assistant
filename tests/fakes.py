@@ -17,9 +17,9 @@ from pydantic import BaseModel, Field
 
 from a11y_assistant.access import AccessLevel
 
-IN_SCOPE = '{"category": "in_scope"}'
-SENSITIVE = '{"category": "sensitive"}'
-OUT_OF_SCOPE = '{"category": "out_of_scope"}'
+IN_SCOPE = '{"category": "in_scope", "translation": ""}'
+SENSITIVE = '{"category": "sensitive", "translation": ""}'
+OUT_OF_SCOPE = '{"category": "out_of_scope", "translation": ""}'
 
 
 def verdict(*, good: bool) -> str:

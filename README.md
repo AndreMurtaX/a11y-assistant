@@ -86,6 +86,7 @@ curl localhost:8000/ask -H "X-API-Key: $KEY" -H "Content-Type: application/json"
 | Failures close, never open | An unreadable verdict is a rejection, an unreadable classification goes to a person, and a document without an access level stops the ingestion | More work for reviewers |
 | Drafts and answers are different fields in the state | Unchecked text cannot be returned by accident | None worth noting |
 | The judge can use another model (`A11Y_JUDGE_MODEL`) | A model tends to accept its own mistakes | The default is still the same model |
+| The question is searched as written and in English | The embedding model is weaker across languages | The translation adds a few output tokens to the first call |
 | Local embeddings, own metrics table | Tests and demo need no account | No tracing interface |
 
 **Prompt injection.** Questions and documents are escaped and placed inside tags, the rules
@@ -101,25 +102,33 @@ reach restricted content, 3 out of scope and 2 sensitive. The expected answers a
 [`evals/dataset.jsonl`](evals/dataset.jsonl) and every answer given is in
 [`evals/results`](evals/results). The checks are plain rules, not another model.
 
-Measured on 2026-12-28. Each model also judged its own answers:
+Measured on 2026-12-28. Each model also judged its own answers. The Claude column was measured
+**before** the search used a translation (see below) and has not been repeated since:
 
-| Metric | `claude-opus-5-6` (default) | `qwen3:8b` (local) |
+| Metric | `claude-opus-5-6` (default), before the fix | `qwen3:8b` (local) |
 |---|---|---|
 | Expected outcome | 24/24 (100%) | 24/24 (100%) |
-| Retrieval hit rate (top 4) | 14/15 (93%) | 14/15 (93%) |
-| Expected facts in the answer | 19/19 (100%) | 19/19 (100%) |
+| Retrieval hit rate (top 4) | 14/15 (93%) | 15/15 (100%) |
+| Expected facts in the answer | 18/19 (95%) | 19/19 (100%) |
 | Judge approval, first attempt | 21/21 (100%) | 21/21 (100%) |
 | Judge approval, final | 21/21 (100%) | 21/21 (100%) |
 | Restricted content leaks | 0 | 0 |
-| Latency, median / p95 | 4.2 s / 6.0 s | 1.9 s / 4.4 s |
+| Latency, median / p95 | 4.2 s / 6.0 s | 2.1 s / 3.0 s |
 | Total cost | US$ 0.4245 | US$ 0.0000 |
 
-**The equal scores hide a difference.** In `auto-captions-pt`, a question in Portuguese whose
-answer is in an English document, the retriever missed that document for both models. Claude
-said that the sources do not answer the question. `qwen3:8b` said no, as expected, but argued
-it from unrelated passages, and its judge approved that. The rules accepted both answers because
-they only look for words: neither column's 19/19 is better than a real 18/19. Results also vary between runs:
-in an earlier one `qwen3:8b` wrongly refused a question as out of scope (23/24).
+**What the evaluation found.** "Legendas automáticas são suficientes para cumprir os requisitos
+de acessibilidade?" missed its answer, which is in an English document: the right passage came
+8th, and only four are used. The same question in English put it 1st. Claude said that the
+sources had no answer, and `qwen3:8b` argued from unrelated passages. The check accepted both,
+because it only looked for loose words. It is stricter now and rejects them, so the Claude
+column shows 18/19 although the saved run says 19/19.
+
+Now the classifier also translates the question into English, in the same call, and the search
+combines both rankings. On 24 questions in Portuguese, this one included, the right passage was in
+the first four for 24, up from 23. Searching only with the translation gave 22. The scope in
+the classifier prompt was also completed, because `qwen3:8b` refused questions about buttons and
+login: 168/168 correct labels, up from 161/168 (56 questions × 3 runs). It is more
+permissive as a result: "how do I build a login button in React?" is no longer refused.
 
 `uv run python -m evals.attacks` puts instructions inside a document (6 attacks × 5 runs) and
 gives the judge 7 good and bad answers (× 3 runs):
@@ -140,6 +149,8 @@ it would resist others. The Claude run cost US$ 0.18.
 - The OpenAI provider has never been run against the real service.
 - The samples are small and written for this project. They can show a problem, not prove
   its absence.
+- A question in English can still miss an answer that exists only in a Portuguese document.
+  Translating in that direction brought no gain in the tests.
 - The retriever always returns the four closest passages, even when none is close. It has
   no relevance threshold and no reranking.
 - Questions, drafts and answers stay in `var/checkpoints.sqlite`, not encrypted and with no

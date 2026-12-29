@@ -12,16 +12,27 @@ SOURCE = Document(
 
 @pytest.mark.parametrize("category", list(Category))
 def test_classify_returns_the_category(category: Category) -> None:
-    model = ScriptedChatModel(replies=[f'{{"category": "{category}"}}'])
+    model = ScriptedChatModel(replies=[f'{{"category": "{category}", "translation": ""}}'])
 
-    assert classify(model, "Do videos need captions?") is category
+    assert classify(model, "Do videos need captions?").category is category
+
+
+def test_classify_returns_the_question_in_english() -> None:
+    reply = '{"category": "in_scope", "translation": " Do videos need captions? "}'
+    model = ScriptedChatModel(replies=[reply])
+
+    result = classify(model, "Vídeos precisam de legenda?")
+
+    assert result.translation == "Do videos need captions?"
 
 
 @pytest.mark.parametrize("reply", ["", "in_scope", '{"category": "other"}'])
 def test_an_unusable_classification_goes_to_a_person(reply: str) -> None:
     model = ScriptedChatModel(replies=[reply])
 
-    assert classify(model, "Do videos need captions?") is Category.SENSITIVE
+    result = classify(model, "Do videos need captions?")
+
+    assert (result.category, result.translation) == (Category.SENSITIVE, "")
 
 
 def test_generate_returns_the_text_of_the_answer() -> None:

@@ -77,3 +77,43 @@ def test_being_a_reviewer_does_not_raise_the_level(store: Chroma) -> None:
     found = retrieve(store, QUESTION, reviewer, k=16)
 
     assert {document.metadata["access"] for document in found} == {AccessLevel.PUBLIC.value}
+
+
+def test_the_translation_finds_what_the_question_misses(tmp_path: Path) -> None:
+    chunks = [
+        chunk("english", "automatic captions are not sufficient", AccessLevel.PUBLIC),
+        *(chunk(f"law-{n}", "requisitos da lei", AccessLevel.PUBLIC) for n in range(4)),
+    ]
+    store = build_index(chunks, WordEmbeddings(), "words", tmp_path)
+    question, translation = "requisitos da legenda", "automatic captions"
+    public = user(AccessLevel.PUBLIC)
+
+    assert "english" not in {item.id for item in retrieve(store, question, public)}
+    found = [item.id for item in retrieve(store, question, public, translation)]
+
+    assert "english" in found
+    assert len(found) == len(set(found)) == 4
+
+
+def test_a_match_in_both_searches_comes_first(tmp_path: Path) -> None:
+    chunks = [
+        chunk("question", "legenda", AccessLevel.PUBLIC),
+        chunk("translation", "caption", AccessLevel.PUBLIC),
+        chunk("both", "legenda caption", AccessLevel.PUBLIC),
+        # Weak matches that fill both lists, so each of the first two is only in its own.
+        *(chunk(f"weak-{n}", "legenda caption a b c d e f", AccessLevel.PUBLIC) for n in range(20)),
+    ]
+    store = build_index(chunks, WordEmbeddings(), "words", tmp_path)
+
+    found = retrieve(store, "legenda", user(AccessLevel.PUBLIC), "caption")
+
+    assert found[0].id == "both"
+
+
+@pytest.mark.parametrize("level", list(AccessLevel))
+def test_the_translation_does_not_open_restricted_chunks(store: Chroma, level: AccessLevel) -> None:
+    """The model writes the translation, so a user can influence it."""
+    found = retrieve(store, "basics", user(level), "caption error rate", k=16)
+
+    assert found
+    assert all(document.metadata["access"] <= level for document in found)

@@ -20,17 +20,25 @@ class Category(StrEnum):
 
 class Classification(BaseModel):
     category: Category
+    # The question in English, or empty if it already is. Used only to search.
+    translation: str
 
 
-def classify(model: BaseChatModel, question: str) -> Category:
+# When in doubt, a person decides.
+UNREADABLE = Classification(category=Category.SENSITIVE, translation="")
+
+
+def classify(model: BaseChatModel, question: str) -> Classification:
     # method="json_schema": the default forces a tool call, which current Claude models reject.
     structured = model.with_structured_output(Classification, method="json_schema")
     try:
         result = structured.invoke(classifier_messages(question))
     except ValueError:
-        # Parsing errors are ValueErrors. When in doubt, a person decides.
-        return Category.SENSITIVE
-    return result.category if isinstance(result, Classification) else Category.SENSITIVE
+        # Parsing errors are ValueErrors.
+        return UNREADABLE
+    if not isinstance(result, Classification):
+        return UNREADABLE
+    return result.model_copy(update={"translation": result.translation.strip()})
 
 
 def generate(

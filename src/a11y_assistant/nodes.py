@@ -49,6 +49,7 @@ class AssistantState(TypedDict):
     question: str
     user: User
     category: NotRequired[Category]
+    translation: NotRequired[str]
     sources: NotRequired[list[Document]]
     # Unchecked text. Only `answer` may be shown to the user.
     draft: NotRequired[str]
@@ -62,6 +63,7 @@ class Update(TypedDict, total=False):
     """What a node may return: any part of the state, except who is asking what."""
 
     category: Category
+    translation: str
     sources: list[Document]
     draft: str
     attempts: int
@@ -88,13 +90,15 @@ class Nodes:
     judge_model: BaseChatModel
 
     def classify(self, state: AssistantState) -> Update:
-        return {"category": classify(self.model, state["question"])}
+        result = classify(self.model, state["question"])
+        return {"category": result.category, "translation": result.translation}
 
     def refuse(self, state: AssistantState) -> Update:
         return {"answer": OUT_OF_SCOPE, "status": Status.OUT_OF_SCOPE}
 
     def retrieve(self, state: AssistantState) -> Update:
-        return {"sources": retrieve(self.store, state["question"], state["user"])}
+        translation = state.get("translation", "")
+        return {"sources": retrieve(self.store, state["question"], state["user"], translation)}
 
     def no_source(self, state: AssistantState) -> Update:
         return {"answer": NO_SOURCE, "status": Status.NO_SOURCE}

@@ -5,6 +5,7 @@ from typing import Any
 
 import pytest
 from langchain_chroma import Chroma
+from langchain_core.documents import Document
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.types import Command
 
@@ -166,3 +167,22 @@ def test_a_paused_question_survives_a_restart(store: Chroma, tmp_path: Path) -> 
 
     assert state["answer"] == "Yes [1]."
     assert state["user"] == VISITOR
+
+
+def test_the_translation_is_used_in_the_search(
+    checkpoints: BaseCheckpointSaver[str], tmp_path: Path
+) -> None:
+    metadata = source(AccessLevel.PUBLIC).metadata
+    chunks = [
+        Document(id="portuguese", page_content="legendas obrigatórias", metadata=metadata),
+        *(
+            Document(id=f"other-{n}", page_content="are required", metadata=metadata)
+            for n in range(4)
+        ),
+    ]
+    store = build_index(chunks, WordEmbeddings(), "words", tmp_path / "bilingual")
+    classified = '{"category": "in_scope", "translation": "legendas obrigatórias"}'
+
+    run = Run(store, checkpoints, [classified, "Yes [1]."], [GOOD])
+
+    assert "portuguese" in {found.id for found in run.state["sources"]}
