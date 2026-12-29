@@ -9,6 +9,7 @@ from pydantic import BaseModel
 
 from a11y_assistant.prompts import classifier_messages, generation_messages
 
+FIRST_PERSON = re.compile(r"\b(?:I|we|my|our|mine|ours|me|us)\b", re.IGNORECASE)
 CITATION = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\]")
 
 
@@ -57,7 +58,9 @@ def classify(model: BaseChatModel, question: str) -> Classification:
     category = result.category
     # Small models see that a question is legal and that it is about the asker, but do not put
     # the two together: "must my site be accessible by law?" came back as in scope.
-    specific = result.whose_case is not WhoseCase.GENERAL
+    # They also call "our club" or "my store" general, so the English text is checked for that.
+    english = result.translation.strip() or question
+    specific = result.whose_case is not WhoseCase.GENERAL or bool(FIRST_PERSON.search(english))
     if category is Category.IN_SCOPE and result.legal_or_medical and specific:
         category = Category.SENSITIVE
     return result.model_copy(

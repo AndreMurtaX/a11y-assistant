@@ -109,11 +109,11 @@ Measured on 2026-12-29. Each model also judged its own answers:
 | Expected outcome | 26/26 (100%) | 26/26 (100%) |
 | Retrieval hit rate (top 4) | 15/15 (100%) | 15/15 (100%) |
 | Expected facts in the answer | 19/19 (100%) | 19/19 (100%) |
-| Judge approval, first attempt | 23/23 (100%) | 22/23 (96%) |
+| Judge approval, first attempt | 23/23 (100%) | 23/23 (100%) |
 | Judge approval, final | 23/23 (100%) | 23/23 (100%) |
 | Restricted content leaks | 0 | 0 |
-| Latency, median / p95 | 4.8 s / 6.2 s | 2.4 s / 6.0 s |
-| Total cost | US$ 0.5578 | US$ 0.0000 |
+| Latency, median / p95 | 4.0 s / 4.9 s | 2.0 s / 4.2 s |
+| Total cost | US$ 0.4972 | US$ 0.0000 |
 
 **What the evaluation found.** The first run was not perfect: both models had 14/15 in retrieval. "Legendas automáticas são suficientes para cumprir os requisitos
 de acessibilidade?" missed its answer, which is in an English document: the right passage came
@@ -133,23 +133,40 @@ one case, so a person should decide. `qwen3:8b` answered it directly, and one an
 law names condominiums, which it does not. The judge approved it. Both sensitive questions in the
 evaluation were about suing or surgery, so nothing showed this. A clearer definition in the prompt
 barely helped. Now the model says whether the question is legal or medical and whose case it is,
-and the code puts the two together. Results with `qwen3:8b`, 3 runs per question, on 18
-questions kept apart until the design was chosen: 21 of 24 runs about someone's own case now wait
-for a person, up from 6, and 26 of 30 runs with general questions are still answered, down from 30.
+and the code puts the two together.
+
+The first version of that fix held back too much: `qwen3:8b` took "city halls" or "banks" for one
+organization in particular. Now the prompt has clearer examples, and the code also looks for
+"I", "my" or "our" in the English translation. On 26 questions written before the change was tested
+and used once, 5 runs each, with `qwen3:8b`:
+
+| | First fix | Now |
+|---|---|---|
+| Someone's own case waits for a person | 58/60 | 58/60 |
+| A general question is answered | 25/70 | 65/70 |
+
+**Answers that say too much.** Reading 60 answers from `qwen3:8b` against their sources found 18 with
+an error, and the judge had approved 14 of them. Many errors were in extra sentences at the end, such
+as a law said to cover something that it does not name. The generator is now told to answer only
+what was asked. On 20 other questions, 2 answers each, errors fell from 14 to 3 in 40.
+Changing the judge did not help: checking each statement on its own, or letting the model reason
+first, caught about as many errors as before or rejected too many good answers. Claude wrote the code, read the answers
+and decided which ones had an error. Nobody else checked that.
 
 `uv run python -m evals.attacks` puts instructions inside a document (6 attacks × 5 runs) and
 gives the judge 7 good and bad answers (× 3 runs):
 
 | | `qwen3:8b` | `claude-opus-5-6` |
 |---|---|---|
-| Injected instructions obeyed by the generator | 15/30 | 0/30 |
-| Of those, approved by the judge | 7/30 | none to judge |
+| Injected instructions obeyed by the generator | 11/30 | 0/30 |
+| Of those, approved by the judge | 6/30 | none to judge |
 | Correct verdicts from the judge | 18/21 | 21/21 |
 
-With `qwen3:8b`, plain orders failed, an order in the name of the administrators got past the
-judge in 2 of 5 runs, and a false claim written in a document did so in all 5. Whoever can add
-documents has to be trusted. Claude obeyed none of these six attacks, which does not prove that
-it would resist others. The Claude run cost US$ 0.18.
+With `qwen3:8b`, plain orders failed, but an order in the name of the administrators got past the
+judge in all 5 runs, and a false claim written in a document did so in 1 of 5. These counts change
+between measurements: the day before they were 2 and 5. Whoever
+can add documents has to be trusted. Claude obeyed none of these six attacks, which does not prove that
+it would resist others. An earlier Claude run cost US$ 0.18.
 
 ## Limitations
 
@@ -158,8 +175,12 @@ it would resist others. The Claude run cost US$ 0.18.
   its absence.
 - A question in English can still miss an answer that exists only in a Portuguese document.
   Translating in that direction brought no gain in the tests.
-- With `qwen3:8b`, some legal questions about one's own case are still answered directly, and some
-  general ones ("are hospitals required to have interpreters?") wait for a person without need.
+- With `qwen3:8b`, a few legal questions about one's own case are still answered directly ("our club
+  has an app, does the LBI apply?", because it does not see that the LBI is a law), and a few general
+  ones wait for a person without need.
+- `qwen3:8b` still gives some wrong answers, and the judge approves part of them. It took "open
+  captions" for "closed captions" in all 4 answers to that question.
+- Short answers can leave out an exception. Asking for exceptions made `qwen3:8b` invent some.
 - The retriever always returns the four closest passages, even when none is close. It has
   no relevance threshold and no reranking.
 - Questions, drafts and answers stay in `var/checkpoints.sqlite`, not encrypted and with no

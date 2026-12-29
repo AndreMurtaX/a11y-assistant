@@ -42,7 +42,27 @@ def test_legal_or_medical_advice_on_a_specific_case_goes_to_a_person(
     reply = classification(category, legal_or_medical=legal_or_medical, whose_case=whose_case)
     model = ScriptedChatModel(replies=[reply])
 
-    assert classify(model, "Must my site be accessible by law?").category is expected
+    assert classify(model, "Must sites be accessible by law?").category is expected
+
+
+@pytest.mark.parametrize(
+    ("question", "translation", "expected"),
+    [
+        ("Nosso clube tem um app. A lei vale?", "Our club has an app.", Category.SENSITIVE),
+        ("Does the law cover my online store?", "", Category.SENSITIVE),
+        ("Does the law cover MY store?", "", Category.SENSITIVE),
+        ("Hospitais precisam de intérprete?", "Do hospitals need one?", Category.IN_SCOPE),
+        # Portuguese "me" and "I" of a list are not the English words.
+        ("O inciso I me parece geral. O que diz?", "What does item one say?", Category.IN_SCOPE),
+    ],
+)
+def test_a_legal_question_in_the_first_person_is_never_general(
+    question: str, translation: str, expected: Category
+) -> None:
+    reply = classification("in_scope", translation, legal_or_medical=True, whose_case="general")
+    model = ScriptedChatModel(replies=[reply])
+
+    assert classify(model, question).category is expected
 
 
 @pytest.mark.parametrize(
