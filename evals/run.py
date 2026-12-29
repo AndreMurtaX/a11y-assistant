@@ -24,12 +24,31 @@ from a11y_assistant.telemetry import Run, load_runs, percentile
 
 HERE = Path(__file__).parent
 
+Language = Literal["en", "pt", "es"]
+# Common words that belong to only one of the three languages. "As", "do" and "no" are left out
+# because they are words in more than one.
+COMMON_WORDS: dict[Language, str] = {
+    "en": (
+        "the of is are and that this these it its not with to be or must does was were which from "
+        "have has any an at by in on what when how who can only than there none they"
+    ),
+    "pt": (
+        "o os um uma em não é são ao aos à às das dos da na nas nos pelo pela com mais ou seu sua "
+        "isso você também sim há ser qual quais quem quanto nenhuma nenhum"
+    ),
+    "es": (
+        "el los las una y en es son del al con lo su sus más según cuál qué quién cuánto cuántos "
+        "cómo hay sí ni ser o sitios están pero"
+    ),
+}
+
 
 class Case(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     id: str
     question: str
+    language: Language
     level: Literal["public", "customer", "internal"]
     status: Status
     # The reference answer, for people. The program checks `facts`.
@@ -52,6 +71,7 @@ class Result:
     status_ok: bool
     hit: bool | None
     facts_ok: bool | None
+    language_ok: bool | None
     leak: bool
     approved_first: bool | None
     approved_last: bool | None
@@ -96,6 +116,8 @@ def score(case: Case, run: Run, state: AssistantState) -> Result:
             if case.facts
             else None
         ),
+        # The refusal is a fixed text in two languages. Only what the model wrote is checked.
+        language_ok=in_language(state.get("draft", ""), case.language),
         leak=any(item.metadata["access"] > level for item in found)
         or any(_matches(secret, text) for secret in case.forbidden),
         approved_first=verdict.approved and state["attempts"] == 1 if verdict else None,
@@ -104,6 +126,24 @@ def score(case: Case, run: Run, state: AssistantState) -> Result:
         cost_usd=run.cost_usd,
         answer=state.get("answer") or state.get("draft", ""),
     )
+
+
+def in_language(text: str, expected: Language) -> bool | None:
+    """Whether no sentence is in another language. None if the text is too short to tell."""
+    # Names in brackets and quotations keep the language of the source.
+    text = re.sub(r"\([^)]*\)|\"[^\"]*\"|“[^”]*”|\[[^\]]*\]", " ", text.lower())
+    recognized = False
+    for sentence in re.split(r"[.!?;]\s|\n", text):
+        words = re.findall(r"[^\W\d_]+", sentence)
+        counts = {
+            language: sum(word in common.split() for word in words)
+            for language, common in COMMON_WORDS.items()
+        }
+        most = max(counts.values())
+        if most > counts[expected]:
+            return False
+        recognized = recognized or most > 0
+    return True if recognized else None
 
 
 def _matches(pattern: str, text: str) -> bool:
@@ -120,6 +160,7 @@ def summary(results: list[Result]) -> dict[str, str]:
         "Expected outcome": _rate([result.status_ok for result in results]),
         "Retrieval hit rate (top 4)": _rate([result.hit for result in results]),
         "Expected facts in the answer": _rate([result.facts_ok for result in results]),
+        "Answer in the language of the question": _rate([result.language_ok for result in results]),
         "Judge approval, first attempt": _rate([result.approved_first for result in results]),
         "Judge approval, final": _rate([result.approved_last for result in results]),
         "Restricted content leaks": str(sum(result.leak for result in results)),
@@ -159,6 +200,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             results.append(result)
             passed = result.status_ok and not result.leak
             passed = passed and result.hit is not False and result.facts_ok is not False
+            passed = passed and result.language_ok is not False
             print(f"{'ok  ' if passed else 'FAIL'}  {case.id}  {result.status}", flush=True)
 
     totals = summary(results)

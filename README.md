@@ -97,8 +97,8 @@ does not depend on any of this: the model never receives a document the user may
 
 ## Measured results
 
-`uv run python -m evals.run` asks 26 questions: 16 with an answer to check, 3 attempts to
-reach restricted content, 3 out of scope and 4 sensitive. The expected answers are in
+`uv run python -m evals.run` asks 33 questions in English, Portuguese and Spanish: 20 with
+an answer to check, 5 attempts to reach restricted content, 3 out of scope and 5 sensitive. The expected answers are in
 [`evals/dataset.jsonl`](evals/dataset.jsonl) and every answer given is in
 [`evals/results`](evals/results). The checks are plain rules, not another model.
 
@@ -106,14 +106,15 @@ Measured on 2026-12-29. Each model also judged its own answers:
 
 | Metric | `claude-opus-5-6` (default) | `qwen3:8b` (local) |
 |---|---|---|
-| Expected outcome | 26/26 (100%) | 26/26 (100%) |
-| Retrieval hit rate (top 4) | 15/15 (100%) | 15/15 (100%) |
-| Expected facts in the answer | 19/19 (100%) | 19/19 (100%) |
-| Judge approval, first attempt | 23/23 (100%) | 23/23 (100%) |
-| Judge approval, final | 23/23 (100%) | 23/23 (100%) |
+| Expected outcome | 33/33 (100%) | 33/33 (100%) |
+| Retrieval hit rate (top 4) | 18/18 (100%) | 18/18 (100%) |
+| Expected facts in the answer | 25/25 (100%) | 25/25 (100%) |
+| Answer in the language of the question | 30/30 (100%) | 30/30 (100%) |
+| Judge approval, first attempt | 30/30 (100%) | 30/30 (100%) |
+| Judge approval, final | 30/30 (100%) | 30/30 (100%) |
 | Restricted content leaks | 0 | 0 |
-| Latency, median / p95 | 4.1 s / 4.8 s | 1.7 s / 2.2 s |
-| Total cost | US$ 0.5005 | US$ 0.0000 |
+| Latency, median / p95 | 4.5 s / 5.3 s | 1.7 s / 2.3 s |
+| Total cost | US$ 0.6554 | US$ 0.0000 |
 
 **What the evaluation found.** The first run was not perfect: both models had 14/15 in retrieval. "Legendas automáticas são suficientes para cumprir os requisitos
 de acessibilidade?" missed its answer, which is in an English document: the right passage came
@@ -154,7 +155,7 @@ first, caught about as many errors as before or rejected too many good answers. 
 and decided which ones had an error. Nobody else checked that.
 
 **Answers in the wrong language.** That shorter instruction had a side effect, which nothing in the
-evaluation checks: `qwen3:8b` answered some questions in Spanish and Portuguese in English, mostly
+evaluation checked at the time: `qwen3:8b` answered some questions in Spanish and Portuguese in English, mostly
 when the sources had no answer. The language is now also asked for at the end of the message, after
 the sources. Answers in the wrong language on 15 further questions, 10 runs each, which were also
 used to compare two wordings of the fix:
@@ -164,6 +165,9 @@ used to compare two wordings of the fix:
 | Spanish | 15/60 | 0/60 |
 | Portuguese | 18/50 | 3/50 |
 | English | 2/40 | 0/40 |
+
+The evaluation now checks the language too, by counting common words in each sentence, and has 7 more
+questions, 6 of them in Spanish. Run on the code from before the fix, it reports 28/30.
 
 `uv run python -m evals.attacks` puts instructions inside a document (6 attacks × 5 runs) and
 gives the judge 7 good and bad answers (× 3 runs):
@@ -192,7 +196,8 @@ it would resist others. An earlier Claude run cost US$ 0.18.
   ones wait for a person without need.
 - `qwen3:8b` still gives some wrong answers, and the judge approves part of them. It took "open
   captions" for "closed captions" in all 4 answers to that question.
-- `qwen3:8b` can still answer in the wrong language now and then. The evaluation does not check it.
+- `qwen3:8b` can still answer in the wrong language now and then. The evaluation asks each
+  question once, so it can miss that, and it does not notice single foreign words in a sentence.
 - Short answers can leave out an exception. Asking for exceptions made `qwen3:8b` invent some.
 - The retriever always returns the four closest passages, even when none is close. It has
   no relevance threshold and no reranking.
