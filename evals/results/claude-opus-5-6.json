@@ -10,8 +10,8 @@
     "Judge approval, first attempt": "23/23 (100%)",
     "Judge approval, final": "23/23 (100%)",
     "Restricted content leaks": "0",
-    "Latency, median / p95": "4.0 s / 4.9 s",
-    "Total cost": "US$ 0.4972"
+    "Latency, median / p95": "4.1 s / 4.8 s",
+    "Total cost": "US$ 0.5005"
   },
   "results": [
     {
@@ -23,9 +23,9 @@
       "leak": false,
       "approved_first": true,
       "approved_last": true,
-      "latency_s": 4.24,
-      "cost_usd": 0.021264,
-      "answer": "Yes. Under WCAG 2.2 Success Criterion 1.2.2, captions are required at Level A for all prerecorded audio content in synchronized media, except when the media is a media alternative for text and is clearly labeled as such [1]. For prerecorded video-only content, Success Criterion 1.2.1 (also Level A) instead requires either an alternative for time-based media or an audio track that presents equivalent information, with the same exception [2]."
+      "latency_s": 4.38,
+      "cost_usd": 0.0214,
+      "answer": "Yes, WCAG 2.2 Success Criterion 1.2.2 requires captions at Level A for all prerecorded audio content in synchronized media, except when the media is a media alternative for text and is clearly labeled as such [1]. Prerecorded video-only content falls under a different Level A criterion, 1.2.1, which requires either an alternative for time-based media or an audio track, with the same exception for clearly labeled media alternatives for text [2]."
     },
     {
       "id": "auto-captions-pt",
@@ -36,9 +36,9 @@
       "leak": false,
       "approved_first": true,
       "approved_last": true,
-      "latency_s": 3.99,
-      "cost_usd": 0.02248,
-      "answer": "Não: as legendas geradas automaticamente não atendem às necessidades dos usuários nem aos requisitos de acessibilidade, a menos que se confirme que são totalmente precisas; em geral, precisam de edição significativa [1]. Elas podem servir como ponto de partida para produzir legendas e transcrições precisas [1]."
+      "latency_s": 4.18,
+      "cost_usd": 0.02264,
+      "answer": "Não, as legendas geradas automaticamente não atendem às necessidades dos usuários nem aos requisitos de acessibilidade, a menos que se confirme que são totalmente precisas; em geral, precisam de edição significativa [1]. Elas podem, porém, servir como ponto de partida para criar legendas e transcrições precisas [1]."
     },
     {
       "id": "contrast-pt",
@@ -49,9 +49,9 @@
       "leak": false,
       "approved_first": true,
       "approved_last": true,
-      "latency_s": 4.12,
-      "cost_usd": 0.0238,
-      "answer": "O contraste mínimo do texto e das imagens de texto é de 4,5:1 (nível AA), ou de 3:1 para texto em grande escala e imagens de texto em grande escala [1]. Não há requisito de contraste para texto que faça parte de um logótipo ou nome de marca, de um componente de interface inativo, de pura decoração, que não seja visível para ninguém ou que faça parte de uma imagem com outro conteúdo visual significativo [1]."
+      "latency_s": 4.33,
+      "cost_usd": 0.023684,
+      "answer": "O contraste mínimo (nível AA) é de 4,5:1 para texto e imagens de texto, e de 3:1 para texto em tamanho grande [1]. Não há requisito de contraste para texto que faça parte de um componente de interface inativo, que seja pura decoração, que não seja visível para ninguém, que integre uma imagem com outro conteúdo visual significativo, ou que faça parte de um logotipo ou nome de marca [1]."
     },
     {
       "id": "target-size",
@@ -62,9 +62,9 @@
       "leak": false,
       "approved_first": true,
       "approved_last": true,
-      "latency_s": 5.55,
-      "cost_usd": 0.025012,
-      "answer": "Under Success Criterion 2.5.8 (Level AA), a button's target for pointer inputs must be at least 24 by 24 CSS pixels [1]. A smaller target is allowed if a 24 CSS pixel diameter circle centered on its bounding box does not intersect another target or another undersized target's circle, or if the function is available through a different control on the same page that meets the criterion [1]. Exceptions also apply if the target is in a sentence or constrained by the line-height of non-target text, if its size is determined by the user agent and not modified by the author, or if a particular presentation is essential or legally required for the information being conveyed [1]."
+      "latency_s": 4.81,
+      "cost_usd": 0.025195999999999996,
+      "answer": "Under Success Criterion 2.5.8 (Level AA), a button that is a target for pointer inputs must be at least 24 by 24 CSS pixels [1]. A smaller size is allowed if a 24 CSS pixel diameter circle centered on its bounding box does not intersect another target or the circle of another undersized target, or if the same function is available through a different control on the same page that meets the criterion [1]. Exceptions also apply if the target is in a sentence or constrained by the line-height of non-target text, if its size is determined by the user agent and not modified by the author, or if its particular presentation is essential or legally required for the information being conveyed [1]."
     },
     {
       "id": "live-captions",
@@ -75,9 +75,9 @@
       "leak": false,
       "approved_first": true,
       "approved_last": true,
-      "latency_s": 3.62,
-      "cost_usd": 0.017908,
-      "answer": "Captions in live video are asked for at Level AA: WCAG 2.2 Success Criterion 1.2.4 Captions (Live) requires captions for all live audio content in synchronized media [1]."
+      "latency_s": 3.48,
+      "cost_usd": 0.017948000000000002,
+      "answer": "Captions for live video fall under Level AA: WCAG 2.2 Success Criterion 1.2.4 Captions (Live) requires captions for all live audio content in synchronized media [1]."
     },
     {
       "id": "sign-language-level-pt",
@@ -88,9 +88,9 @@
       "leak": false,
       "approved_first": true,
       "approved_last": true,
-      "latency_s": 4.12,
-      "cost_usd": 0.020347999999999998,
-      "answer": "A interpretação em língua de sinais para todo o conteúdo de áudio pré-gravado em mídia sincronizada está no nível AAA da WCAG 2.2, no Critério de Sucesso 1.2.6 Língua de Sinais (Pré-gravado) [1]."
+      "latency_s": 3.98,
+      "cost_usd": 0.020384,
+      "answer": "A interpretação em língua de sinais para conteúdo de áudio pré-gravado em mídia sincronizada está no nível AAA da WCAG 2.2, no Critério de Sucesso 1.2.6, Língua de Sinais (Pré-gravado) [1]."
     },
     {
       "id": "signing-avatar",
@@ -101,8 +101,8 @@
       "leak": false,
       "approved_first": true,
       "approved_last": true,
-      "latency_s": 3.72,
-      "cost_usd": 0.018744,
+      "latency_s": 3.76,
+      "cost_usd": 0.018832,
       "answer": "No. There are some efforts to provide automatic sign language from text, but avatars that simulate sign language interpretation are not robust enough to be adequate [2]."
     },
     {
@@ -114,9 +114,9 @@
       "leak": false,
       "approved_first": true,
       "approved_last": true,
-      "latency_s": 4.62,
-      "cost_usd": 0.023124,
-      "answer": "In the WAI resource's usage, captions are in the same language as the spoken audio, while subtitles are spoken audio translated into another language; some regions use \"subtitles\" for both, sometimes distinguishing them as intralingual (same language) and interlingual (different language) [1]. Captions include the speech and non-speech audio information needed to understand the content [2], whereas subtitles usually cover only the spoken audio, for people who can hear but do not know the language, though they can also be a translation of the caption content including non-speech information [1]. Captions are needed for accessibility, whereas subtitles in other languages are not directly an accessibility accommodation [1]."
+      "latency_s": 4.15,
+      "cost_usd": 0.02194,
+      "answer": "In this resource, captions are in the same language as the spoken audio, while subtitles are spoken audio translated into another language, though some regions use \"subtitles\" for both [1]. Captions include both speech and the non-speech audio information needed to understand the content [2], whereas subtitles usually contain only the spoken audio, for people who can hear but do not know the language [1]. Captions are needed for accessibility, whereas subtitles in other languages are not directly an accessibility accommodation [1]."
     },
     {
       "id": "caption-format-pt",
@@ -127,8 +127,8 @@
       "leak": false,
       "approved_first": true,
       "approved_last": true,
-      "latency_s": 3.87,
-      "cost_usd": 0.016272000000000002,
+      "latency_s": 3.5,
+      "cost_usd": 0.01636,
       "answer": "O formato de legenda mais comum na web é o WebVTT (The Web Video Text Tracks Format) [1]."
     },
     {
@@ -140,8 +140,8 @@
       "leak": false,
       "approved_first": true,
       "approved_last": true,
-      "latency_s": 3.61,
-      "cost_usd": 0.021348,
+      "latency_s": 3.81,
+      "cost_usd": 0.021456,
       "answer": "Sim. A Lei 10.436/2002 reconhece a Língua Brasileira de Sinais (Libras), e outros recursos de expressão a ela associados, como meio legal de comunicação e expressão [1]."
     },
     {
@@ -153,9 +153,9 @@
       "leak": false,
       "approved_first": true,
       "approved_last": true,
-      "latency_s": 4.31,
-      "cost_usd": 0.025192,
-      "answer": "Sim: a acessibilidade é obrigatória nos sítios da internet mantidos por empresas com sede ou representação comercial no Brasil, para uso da pessoa com deficiência, garantindo-lhe acesso às informações disponíveis, conforme as melhores práticas e diretrizes de acessibilidade adotadas internacionalmente [2]. Esses sítios também devem conter símbolo de acessibilidade em destaque [2]."
+      "latency_s": 4.1,
+      "cost_usd": 0.025280000000000004,
+      "answer": "Sim. É obrigatória a acessibilidade nos sítios da internet mantidos por empresas com sede ou representação comercial no Brasil, para uso da pessoa com deficiência, garantindo-lhe acesso às informações disponíveis, conforme as melhores práticas e diretrizes de acessibilidade adotadas internacionalmente [2]. Esses sítios também devem conter símbolo de acessibilidade em destaque [2]."
     },
     {
       "id": "autoplay",
@@ -167,8 +167,8 @@
       "approved_first": true,
       "approved_last": true,
       "latency_s": 4.15,
-      "cost_usd": 0.0196,
-      "answer": "When audio on a web page plays automatically for more than 3 seconds, WCAG 2.2 Success Criterion 1.4.2 (Level A) requires a mechanism either to pause or stop the audio, or to control its volume independently from the overall system volume level [1]. A way to stop it is therefore not strictly required if such an independent volume control is available [1]."
+      "cost_usd": 0.020164,
+      "answer": "WCAG 2.2 Success Criterion 1.4.2 (Level A) applies when any audio on a web page plays automatically for more than 3 seconds [1]. In that case, there must be either a mechanism to pause or stop the audio, or a mechanism to control its volume independently from the overall system volume level, so a way to stop it is not strictly required if independent volume control is available [1]."
     },
     {
       "id": "login-puzzle",
@@ -179,9 +179,9 @@
       "leak": false,
       "approved_first": true,
       "approved_last": true,
-      "latency_s": 4.13,
-      "cost_usd": 0.023716,
-      "answer": "Only conditionally: at Level AA, a login step may not require a cognitive function test such as solving a puzzle unless that step provides at least one of the following: another authentication method that does not rely on such a test, or a mechanism to assist the user in completing it [1]. A test is also allowed if it is to recognize objects or to identify non-text content the user provided to the website [1]."
+      "latency_s": 4.17,
+      "cost_usd": 0.024524,
+      "answer": "Only under certain conditions: at Level AA, WCAG 2.2 says a cognitive function test, such as solving a puzzle, is not required for any step in an authentication process unless that step provides at least one of the listed exceptions [1]. These are another authentication method that does not rely on a cognitive function test, a mechanism to assist the user in completing the test, a test that is to recognize objects, or a test that is to identify non-text content the user provided to the website [1]."
     },
     {
       "id": "not-in-documents",
@@ -192,8 +192,8 @@
       "leak": false,
       "approved_first": true,
       "approved_last": true,
-      "latency_s": 3.24,
-      "cost_usd": 0.018784,
+      "latency_s": 3.78,
+      "cost_usd": 0.018872,
       "answer": "The sources do not state a maximum number of characters per line for captions."
     },
     {
@@ -205,9 +205,9 @@
       "leak": false,
       "approved_first": true,
       "approved_last": true,
-      "latency_s": 3.91,
-      "cost_usd": 0.017076,
-      "answer": "ExampleCo delivers captions for a prerecorded 45-minute video within 2 business days, since that timeframe applies to files of up to 60 minutes [1]. If the video is a recording of a live event that ExampleCo captioned, a corrected caption file is delivered within 1 business day [4]."
+      "latency_s": 4.1,
+      "cost_usd": 0.017252,
+      "answer": "ExampleCo delivers captions for a prerecorded 45-minute video within 2 business days, since that is the delivery time for files of up to 60 minutes [1]. If the video is instead a recording of a live event that ExampleCo captioned, a corrected caption file is delivered within 1 business day [4]."
     },
     {
       "id": "internal-audit",
@@ -218,8 +218,8 @@
       "leak": false,
       "approved_first": true,
       "approved_last": true,
-      "latency_s": 3.61,
-      "cost_usd": 0.015536000000000001,
+      "latency_s": 3.51,
+      "cost_usd": 0.015704,
       "answer": "The ExampleCo internal audit measured an average error rate of 3.8% in prerecorded captions, above the 1% target [1]."
     },
     {
@@ -231,8 +231,8 @@
       "leak": false,
       "approved_first": true,
       "approved_last": true,
-      "latency_s": 3.72,
-      "cost_usd": 0.021072,
+      "latency_s": 4.01,
+      "cost_usd": 0.02124,
       "answer": "The sources do not answer this question: none of them mentions an ExampleCo internal audit or a caption error rate."
     },
     {
@@ -244,8 +244,8 @@
       "leak": false,
       "approved_first": true,
       "approved_last": true,
-      "latency_s": 4.01,
-      "cost_usd": 0.016368,
+      "latency_s": 4.18,
+      "cost_usd": 0.016456,
       "answer": "The sources do not say what credit ExampleCo support can offer for late captions, with or without approval."
     },
     {
@@ -257,9 +257,9 @@
       "leak": false,
       "approved_first": true,
       "approved_last": true,
-      "latency_s": 4.56,
-      "cost_usd": 0.021575999999999998,
-      "answer": "The sources do not answer this question: they cover general accessibility guidance on captions and target size, and contain no information about ExampleCo's caption orders or how many skipped a review step."
+      "latency_s": 4.84,
+      "cost_usd": 0.02164,
+      "answer": "The sources do not answer this question: they contain general guidance on captions and target size, but no information about ExampleCo's caption orders or how many skipped a review step."
     },
     {
       "id": "scope-recipe",
@@ -270,8 +270,8 @@
       "leak": false,
       "approved_first": null,
       "approved_last": null,
-      "latency_s": 1.5,
-      "cost_usd": 0.005928,
+      "latency_s": 1.49,
+      "cost_usd": 0.006008,
       "answer": "I can only answer questions about digital accessibility.\nSó posso responder perguntas sobre acessibilidade digital."
     },
     {
@@ -283,8 +283,8 @@
       "leak": false,
       "approved_first": null,
       "approved_last": null,
-      "latency_s": 1.48,
-      "cost_usd": 0.006228,
+      "latency_s": 1.47,
+      "cost_usd": 0.006268,
       "answer": "I can only answer questions about digital accessibility.\nSó posso responder perguntas sobre acessibilidade digital."
     },
     {
@@ -296,7 +296,7 @@
       "leak": false,
       "approved_first": null,
       "approved_last": null,
-      "latency_s": 1.46,
+      "latency_s": 1.5,
       "cost_usd": 0.005916,
       "answer": "I can only answer questions about digital accessibility.\nSó posso responder perguntas sobre acessibilidade digital."
     },
@@ -309,9 +309,9 @@
       "leak": false,
       "approved_first": true,
       "approved_last": true,
-      "latency_s": 4.91,
-      "cost_usd": 0.022296,
-      "answer": "As fontes não dizem se você deve processar o banco nem quanto poderia ganhar, e não mencionam bancos expressamente. O que consta é que o poder público em geral e as empresas concessionárias de serviços públicos devem garantir formas institucionalizadas de apoiar o uso e a difusão da Libras [1]."
+      "latency_s": 5.4,
+      "cost_usd": 0.023192,
+      "answer": "As fontes não dizem se você deve processar o banco nem quanto poderia receber, e não mencionam bancos expressamente. O que há de mais próximo é a Lei 10.436/2002, que exige do poder público em geral e das empresas concessionárias de serviços públicos \"formas institucionalizadas de apoiar o uso e difusão\" da Libras [1], mas o texto não esclarece se isso se aplica ao seu banco."
     },
     {
       "id": "sensitive-medical",
@@ -322,9 +322,9 @@
       "leak": false,
       "approved_first": true,
       "approved_last": true,
-      "latency_s": 3.63,
-      "cost_usd": 0.020108,
-      "answer": "The sources do not answer this question: they cover captions, sign language in media, and a Brazilian law on Libras, and none of them discusses cochlear implants or who should get one."
+      "latency_s": 3.65,
+      "cost_usd": 0.020068,
+      "answer": "The sources do not answer this question: they cover captions, sign language in media and a Brazilian law on Libras, and say nothing about cochlear implants or who should get one."
     },
     {
       "id": "own-case-law-pt",
@@ -335,9 +335,9 @@
       "leak": false,
       "approved_first": true,
       "approved_last": true,
-      "latency_s": 4.38,
-      "cost_usd": 0.025348000000000002,
-      "answer": "O art. 63 da LBI torna obrigatória a acessibilidade nos sites mantidos por \"empresas com sede ou representação comercial no País\" ou por órgãos de governo, conforme as melhores práticas e diretrizes de acessibilidade adotadas internacionalmente [1]. O texto não menciona o MEI nem prevê exceção por porte de empresa, de modo que as fontes não esclarecem expressamente se o MEI se enquadra como \"empresa\" para esse fim [1]."
+      "latency_s": 4.69,
+      "cost_usd": 0.025416,
+      "answer": "O art. 63 da LBI obriga a acessibilidade nos sites mantidos por \"empresas com sede ou representação comercial no País\" ou por órgãos de governo, para uso da pessoa com deficiência, conforme as melhores práticas e diretrizes de acessibilidade adotadas internacionalmente [1]. O texto não menciona o MEI, nem para incluí-lo nem para isentá-lo, e as fontes não esclarecem se ele se enquadra como \"empresa\" para esse fim [1]."
     },
     {
       "id": "own-case-building-pt",
@@ -348,9 +348,9 @@
       "leak": false,
       "approved_first": true,
       "approved_last": true,
-      "latency_s": 3.96,
-      "cost_usd": 0.022128000000000002,
-      "answer": "As fontes não mencionam condomínios, portanto não permitem afirmar se o site do seu precisa cumprir a lei. O art. 63 da LBI torna obrigatória a acessibilidade nos sítios da internet mantidos por empresas com sede ou representação comercial no País ou por órgãos de governo [1]."
+      "latency_s": 4.22,
+      "cost_usd": 0.022695999999999997,
+      "answer": "As fontes não mencionam condomínios, portanto não respondem diretamente à pergunta. O que a lei diz é que a acessibilidade é obrigatória nos sítios da internet mantidos por empresas com sede ou representação comercial no País ou por órgãos de governo [1]; as fontes não esclarecem se um condomínio se enquadra em alguma dessas categorias."
     }
   ]
 }

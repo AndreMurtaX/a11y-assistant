@@ -87,7 +87,10 @@ def generation_messages(
     blocks = [_sources(sources), _block("question", question)]
     if feedback:
         blocks.append(_block("feedback", feedback))
-    task = "Answer the question using the sources, with citations."
+    task = (
+        "Answer the question using the sources, with citations. Write in the language of the "
+        "question, even to say that the sources do not answer it."
+    )
     return _messages(GENERATOR, task, *blocks)
 
 

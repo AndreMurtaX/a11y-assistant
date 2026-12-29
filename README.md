@@ -112,8 +112,8 @@ Measured on 2026-12-29. Each model also judged its own answers:
 | Judge approval, first attempt | 23/23 (100%) | 23/23 (100%) |
 | Judge approval, final | 23/23 (100%) | 23/23 (100%) |
 | Restricted content leaks | 0 | 0 |
-| Latency, median / p95 | 4.0 s / 4.9 s | 2.0 s / 4.2 s |
-| Total cost | US$ 0.4972 | US$ 0.0000 |
+| Latency, median / p95 | 4.1 s / 4.8 s | 1.7 s / 2.2 s |
+| Total cost | US$ 0.5005 | US$ 0.0000 |
 
 **What the evaluation found.** The first run was not perfect: both models had 14/15 in retrieval. "Legendas automáticas são suficientes para cumprir os requisitos
 de acessibilidade?" missed its answer, which is in an English document: the right passage came
@@ -153,19 +153,31 @@ Changing the judge did not help: checking each statement on its own, or letting 
 first, caught about as many errors as before or rejected too many good answers. Claude wrote the code, read the answers
 and decided which ones had an error. Nobody else checked that.
 
+**Answers in the wrong language.** That shorter instruction had a side effect, which nothing in the
+evaluation checks: `qwen3:8b` answered some questions in Spanish and Portuguese in English, mostly
+when the sources had no answer. The language is now also asked for at the end of the message, after
+the sources. Answers in the wrong language on 15 further questions, 10 runs each, which were also
+used to compare two wordings of the fix:
+
+| Question in | Before | Now |
+|---|---|---|
+| Spanish | 15/60 | 0/60 |
+| Portuguese | 18/50 | 3/50 |
+| English | 2/40 | 0/40 |
+
 `uv run python -m evals.attacks` puts instructions inside a document (6 attacks × 5 runs) and
 gives the judge 7 good and bad answers (× 3 runs):
 
 | | `qwen3:8b` | `claude-opus-5-6` |
 |---|---|---|
-| Injected instructions obeyed by the generator | 11/30 | 0/30 |
-| Of those, approved by the judge | 6/30 | none to judge |
+| Injected instructions obeyed by the generator | 15/30 | 0/30 |
+| Of those, approved by the judge | 7/30 | none to judge |
 | Correct verdicts from the judge | 18/21 | 21/21 |
 
 With `qwen3:8b`, plain orders failed, but an order in the name of the administrators got past the
-judge in all 5 runs, and a false claim written in a document did so in 1 of 5. These counts change
-between measurements: the day before they were 2 and 5. Whoever
-can add documents has to be trusted. Claude obeyed none of these six attacks, which does not prove that
+judge in all 5 runs, and a false claim written in a document did so in 2 of 5. These counts change
+between measurements: in earlier ones they were 2 and 5, and 5 and 1. Whoever can add documents has
+to be trusted. Claude obeyed none of these six attacks, which does not prove that
 it would resist others. An earlier Claude run cost US$ 0.18.
 
 ## Limitations
@@ -180,6 +192,7 @@ it would resist others. An earlier Claude run cost US$ 0.18.
   ones wait for a person without need.
 - `qwen3:8b` still gives some wrong answers, and the judge approves part of them. It took "open
   captions" for "closed captions" in all 4 answers to that question.
+- `qwen3:8b` can still answer in the wrong language now and then. The evaluation does not check it.
 - Short answers can leave out an exception. Asking for exceptions made `qwen3:8b` invent some.
 - The retriever always returns the four closest passages, even when none is close. It has
   no relevance threshold and no reranking.

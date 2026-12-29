@@ -66,4 +66,7 @@ def test_feedback_appears_only_on_a_retry() -> None:
 def test_the_real_task_comes_after_the_untrusted_text() -> None:
     _, data = generation_messages("Question?", [source(ATTACK)], ATTACK)
 
-    assert str(data.content).endswith("Answer the question using the sources, with citations.")
+    last_line = str(data.content).splitlines()[-1]
+    assert last_line.startswith("Answer the question using the sources, with citations.")
+    # Said only in the rules, small models answered in the language of the sources.
+    assert "in the language of the question" in last_line
