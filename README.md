@@ -59,6 +59,7 @@ Anthropic and OpenAI read `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`. Ollama needs 
 
 | Command | What it does |
 |---|---|
+| `a11y app` | Opens the assistant in the browser, with one page to ask and one to review. In Portuguese |
 | `a11y review` | Lists the questions waiting for a person |
 | `a11y review ID --approve [--answer TEXT]` or `--reject` | Decides one |
 | `a11y report` | Latency, tokens, estimated cost, outcomes and graph paths |
@@ -69,6 +70,10 @@ Anthropic and OpenAI read `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`. Ollama needs 
 curl localhost:8000/ask -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
      -d '{"question": "Which WCAG level asks for live captions?"}'
 ```
+
+`a11y app` needs no key: it creates new ones at each start and writes them into its pages. So it
+listens only on `127.0.0.1:8321`, refuses any other host name, and is not meant for a server. The
+page to ask reads only public documents. Questions are kept on the computer, as in the API.
 
 | Endpoint | Result |
 |---|---|

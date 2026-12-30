@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="api-key" content="{{key}}">
+<title>Assistente de acessibilidade</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+<script type="module" src="/static/ask.js"></script>
+</head>
+<body>
+<a class="skip" href="#question">Pular para a pergunta</a>
+<header>
+  <p class="name">Assistente de acessibilidade</p>
+  <nav aria-label="Páginas">
+    <a href="/" aria-current="page">Perguntar</a>
+    <a href="/revisar">Revisar</a>
+  </nav>
+</header>
+<main>
+  <h1>Pergunte sobre acessibilidade digital</h1>
+  <p class="lead">Respostas sobre legendas, Libras, WCAG e leis brasileiras, sempre com a fonte.
+  Pergunte em português, inglês ou espanhol.</p>
+
+  <form id="form">
+    <label for="question">Sua pergunta</label>
+    <textarea id="question" rows="3" maxlength="2000" required aria-describedby="hint"></textarea>
+    <div class="row">
+      <button class="main" id="send">Perguntar</button>
+      <p id="hint">Enter envia. Shift + Enter muda de linha.</p>
+    </div>
+    <p id="error" class="error" role="alert"></p>
+  </form>
+  <p id="status" role="status"></p>
+
+  <section id="examples" aria-labelledby="examples-title">
+    <h2 id="examples-title">Experimente uma destas</h2>
+    <ul>
+      <li><button type="button">Vídeo gravado precisa de legenda?</button></li>
+      <li><button type="button">Qual é o contraste mínimo entre o texto e o fundo?</button></li>
+      <li><button type="button">Um avatar pode substituir o intérprete de Libras?</button></li>
+    </ul>
+  </section>
+
+  <section id="answers" aria-label="Perguntas e respostas"></section>
+  <p id="clear-box" hidden><button type="button" id="clear">Limpar as respostas desta tela</button></p>
+</main>
+<footer>
+  <p>O assistente pode errar: confira a fonte antes de decidir. Ele não dá orientação jurídica nem
+  médica. Cada pergunta é respondida separadamente, sem lembrar das anteriores.</p>
+</footer>
+</body>
+</html>

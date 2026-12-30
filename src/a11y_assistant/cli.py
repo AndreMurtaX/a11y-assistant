@@ -24,6 +24,7 @@ from a11y_assistant.index import IndexMismatchError
 from a11y_assistant.nodes import Decision, Status
 from a11y_assistant.telemetry import format_report, load_runs
 from a11y_assistant.users import UserDirectory, add_user, load_users
+from a11y_assistant.web import run_app
 
 LEVELS = [level.name.lower() for level in AccessLevel]
 # ValueError includes invalid settings and invalid user files.
@@ -72,6 +73,8 @@ def _parser() -> argparse.ArgumentParser:
     user.add_argument("--level", choices=LEVELS, required=True)
     user.add_argument("--reviewer", action="store_true")
 
+    commands.add_parser("app", help="open the assistant in the browser, on this computer only")
+
     serve = commands.add_parser("serve", help="start the HTTP API")
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8000)
@@ -95,6 +98,8 @@ def _run(args: argparse.Namespace) -> int:
         case "review":
             with open_assistant(settings) as assistant:
                 _review(assistant, args)
+        case "app":
+            run_app(settings)
         case "serve":
             users = load_users(settings.users_path)
             if not users:

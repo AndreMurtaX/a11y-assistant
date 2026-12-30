@@ -1,0 +1,83 @@
+/* The colours and type of the author's website, so that the page can move there. */
+:root {
+  --ground: #f8f8f6;
+  --panel: #fff;
+  --line: #dcddd8;
+  --control: #7b8590;
+  --text: #18212b;
+  --soft: #46505c;
+  --accent: #155b67;
+  --on-accent: #fff;
+  --tint: #e3eeef;
+  --error: #9b2c1f;
+  /* The question looks like a caption over a video, in both themes. */
+  --caption: #18212b;
+  --caption-text: #fff;
+  --serif: "Source Serif 4 Variable", "Source Serif 4", Georgia, serif;
+  --sans: "Inter Variable", Inter, system-ui, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #13181e;
+    --panel: #192028;
+    --line: #2c3540;
+    --control: #7d8894;
+    --text: #e8ebee;
+    --soft: #aab3bd;
+    --accent: #6cc0cc;
+    --on-accent: #13181e;
+    --tint: #1b3238;
+    --error: #ff9d8f;
+    --caption: #05080b;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--text); font: 1.0625rem/1.6 var(--sans); }
+header, main, footer { width: 100%; max-width: 46rem; margin: 0 auto; padding: 0 1.25rem; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1.5rem; padding-block: 1.25rem; }
+main { padding-block: 2rem 3rem; }
+footer { padding-block: 1.25rem 2.5rem; border-top: 1px solid var(--line); color: var(--soft); font-size: .9375rem; }
+p { margin: 0 0 1rem; }
+h1, h2, h3, .name { font-family: var(--serif); font-weight: 600; text-wrap: balance; }
+h1 { font-size: clamp(1.875rem, 1.3rem + 2.4vw, 2.5rem); line-height: 1.15; margin: 0 0 .75rem; }
+h2 { font-size: 1.25rem; line-height: 1.35; margin: 0 0 .75rem; }
+h3 { font-size: 1.0625rem; margin: 1.25rem 0 .25rem; }
+.name { font-size: 1.125rem; margin: 0; }
+.lead { color: var(--soft); max-width: 60ch; margin-bottom: 1.75rem; }
+nav { display: flex; gap: 1.25rem; }
+a { color: var(--accent); text-underline-offset: .2em; overflow-wrap: anywhere; }
+nav a { padding: .125rem 0; }
+nav a[aria-current] { color: var(--text); font-weight: 600; text-decoration-thickness: 3px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: 1rem; padding: .5rem 1rem; background: var(--panel); }
+[hidden] { display: none !important; }
+
+label { display: block; font-weight: 600; margin-bottom: .375rem; }
+textarea { display: block; width: 100%; padding: .75rem .875rem; border: 1px solid var(--control); border-radius: 6px; background: var(--panel); color: inherit; font: inherit; resize: vertical; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin: .75rem 0; }
+.row p, .hint { margin: 0; color: var(--soft); font-size: .9375rem; }
+button { min-height: 2.75rem; padding: .5rem 1.125rem; border: 1px solid var(--control); border-radius: 8px; background: var(--panel); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+button:hover { border-color: var(--text); }
+button.main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button.main:hover { text-decoration: underline; text-underline-offset: .2em; }
+button:disabled, button[aria-disabled="true"] { opacity: .6; cursor: progress; }
+.error { color: var(--error); font-weight: 600; }
+.error:empty, #status:empty { display: none; }
+#status { margin: 1.5rem 0; font-weight: 600; }
+
+#examples { margin-top: 2.25rem; }
+#examples ul { list-style: none; margin: 0; padding: 0; }
+#examples li + li { margin-top: .5rem; }
+#examples button { width: 100%; text-align: left; font-weight: 400; }
+
+article { margin-top: 2.25rem; }
+article h2 { display: inline; padding: .2em .55em; background: var(--caption); color: var(--caption-text); font: 600 1.125rem/1.85 var(--sans); box-decoration-break: clone; -webkit-box-decoration-break: clone; overflow-wrap: anywhere; }
+article .body { margin-top: .875rem; }
+.waiting { padding: .75rem 1rem; background: var(--tint); border-radius: 6px; font-weight: 600; }
+.cite { white-space: nowrap; }
+.sources { margin: 0; padding-left: 1.75rem; }
+.sources li { padding: .125rem .25rem; }
+.sources li:target { background: var(--tint); }
+#clear-box { margin: 2.5rem 0 0; }

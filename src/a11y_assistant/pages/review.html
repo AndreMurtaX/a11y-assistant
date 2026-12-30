@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="api-key" content="{{key}}">
+<title>Revisar respostas, Assistente de acessibilidade</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+<script type="module" src="/static/review.js"></script>
+</head>
+<body>
+<a class="skip" href="#list">Pular para as perguntas</a>
+<header>
+  <p class="name">Assistente de acessibilidade</p>
+  <nav aria-label="Páginas">
+    <a href="/">Perguntar</a>
+    <a href="/revisar" aria-current="page">Revisar</a>
+  </nav>
+</header>
+<main>
+  <h1>Respostas à espera de revisão</h1>
+  <p class="lead">Quem perguntou só vê a resposta depois da sua decisão. Você pode corrigir o texto
+  antes de aprovar.</p>
+  <p id="status" role="status" tabindex="-1">Carregando…</p>
+  <section id="list" aria-label="Perguntas em espera" tabindex="-1"></section>
+</main>
+</body>
+</html>

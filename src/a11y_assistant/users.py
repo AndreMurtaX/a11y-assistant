@@ -46,6 +46,15 @@ def load_users(path: Path) -> list[UserRecord]:
     return RECORDS.validate_json(path.read_bytes()) if path.exists() else []
 
 
+def new_user(
+    user_id: str, level: Literal["public", "customer", "internal"], *, reviewer: bool
+) -> tuple[UserRecord, str]:
+    """A user and their key. The record has only the hash of the key."""
+    key = token_urlsafe(32)
+    record = UserRecord(id=user_id, level=level, is_reviewer=reviewer, key_sha256=_digest(key))
+    return record, key
+
+
 def add_user(
     path: Path, user_id: str, level: Literal["public", "customer", "internal"], *, reviewer: bool
 ) -> str:
@@ -53,10 +62,9 @@ def add_user(
     records = load_users(path)
     if user_id in {record.id for record in records}:
         raise ValueError(f"the user {user_id} already exists")
-    key = token_urlsafe(32)
-    new = UserRecord(id=user_id, level=level, is_reviewer=reviewer, key_sha256=_digest(key))
+    record, key = new_user(user_id, level, reviewer=reviewer)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(RECORDS.dump_json([*records, new], indent=2))
+    path.write_bytes(RECORDS.dump_json([*records, record], indent=2))
     return key
 
 
